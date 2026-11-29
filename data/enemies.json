@@ -1683,7 +1683,7 @@
         },
         {
           "name": "left_enrage",
-          "interval_seconds": 0.18,
+          "interval_seconds": 0.21,
           "gate": "parts_missing",
           "volley": {
             "type": "oscillating",
@@ -1720,7 +1720,7 @@
         },
         {
           "name": "right_enrage",
-          "interval_seconds": 0.18,
+          "interval_seconds": 0.21,
           "gate": "parts_missing",
           "volley": {
             "type": "oscillating",

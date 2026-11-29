@@ -21,10 +21,10 @@ func run() -> void:
 	var b: Dictionary = body()
 	var player := Vector2(90,350)
 	check(b.hp==1500 and b.max_hp==1500,"stage3 bodyHP is1500")
-	var left: Array=Boss.emit(b,"left_enrage",player,0.18)
-	var right: Array=Boss.emit(b,"right_enrage",player,0.18)
+	var left: Array=Boss.emit(b,"left_enrage",player,0.21)
+	var right: Array=Boss.emit(b,"right_enrage",player,0.21)
 	check(left.size()==2 and right.size()==2,"each shoulder emits two sweeping rays")
-	for at in [0.0,0.18,1.5,3.0,4.5,6.0]:
+	for at in [0.0,0.21,1.5,3.0,4.5,6.0]:
 		var progress: float=(1+cos(TAU*at/6.0))/2
 		var aim: float=(player-b.pos).angle()
 		for side in range(2):
@@ -35,24 +35,24 @@ func run() -> void:
 				check(rays[i].pos==b.pos+Vector2(-43 if side==0 else 43,46),"original shoulder muzzle retained")
 				check(rays[i].kind==6 and is_equal_approx(rays[i].velocity.length(),320),"sweeping rays use320px/s optical bullets")
 				check(absf(angle_difference(aim,rays[i].velocity.angle())-deg_to_rad(degrees))<0.0001,"both angle ranges follow mirrored six-second cosine sweep")
-	check(Boss.advance(body(),parts([121,122,123,124]),0.18,player).is_empty(),"intact arms suppress shoulder attacks")
-	check(Boss.advance(body(),parts([122,123,124]),0.18,player).is_empty(),"left arm loss alone cannot enable enrage")
-	check(Boss.advance(body(),parts([121,123,124]),0.18,player).is_empty(),"right arm loss alone cannot enable enrage")
-	check(Boss.advance(body(),parts([123,124]),0.18,player)==left+right,"both lost arms enable simultaneous mirrored shoulders")
+	check(Boss.advance(body(),parts([121,122,123,124]),0.21,player).is_empty(),"intact arms suppress shoulder attacks")
+	check(Boss.advance(body(),parts([122,123,124]),0.21,player).is_empty(),"left arm loss alone cannot enable enrage")
+	check(Boss.advance(body(),parts([121,123,124]),0.21,player).is_empty(),"right arm loss alone cannot enable enrage")
+	check(Boss.advance(body(),parts([123,124]),0.21,player)==left+right,"both lost arms enable simultaneous mirrored shoulders")
 	b=body()
 	Boss.advance(b,parts([122,123,124]),1.0,player)
-	check(Boss.advance(b,parts([123,124]),0.179,player).filter(func(s):return s.kind==6).is_empty(),"second arm loss starts fresh180ms timer without precharge")
+	check(Boss.advance(b,parts([123,124]),0.209,player).filter(func(s):return s.kind==6).is_empty(),"second arm loss starts fresh210ms timer without precharge")
 	var activation: Array=Boss.advance(b,parts([123,124]),0.001,player).filter(func(s):return s.kind==6)
-	check(activation==Boss.emit(b,"left_enrage",player,1.18)+Boss.emit(b,"right_enrage",player,1.18),"both shoulders activate together and retain shared sweep phase")
+	check(activation==Boss.emit(b,"left_enrage",player,1.21)+Boss.emit(b,"right_enrage",player,1.21),"both shoulders activate together and retain shared sweep phase")
 	var dead_arms: Array=parts([121,122,123,124])
 	dead_arms[0].hp=0
 	dead_arms[1].hp=0
-	check(Boss.advance(body(),dead_arms,0.18,player)==left+right,"both zero-HP arms activate enrage before removal even with orbs alive")
+	check(Boss.advance(body(),dead_arms,0.21,player)==left+right,"both zero-HP arms activate enrage before removal even with orbs alive")
 	var fine: Array=[]
 	b=body()
 	for tick in range(960):fine.append_array(Boss.advance(b,parts([123,124]),1.0/60,player).filter(func(s):return s.kind==6))
 	var coarse: Array=Boss.advance(body(),parts([123,124]),16.0,player).filter(func(s):return s.kind==6)
-	check(fine.size()==352 and coarse.size()==fine.size(),"both shoulders emit88 paired volleys over16seconds")
+	check(fine.size()==304 and coarse.size()==fine.size(),"both shoulders emit76 paired volleys over16seconds")
 	for i in range(mini(fine.size(),coarse.size())):
 		check(fine[i].pos==coarse[i].pos and fine[i].velocity.distance_to(coarse[i].velocity)<0.001,"fine and coarse steps preserve sweeping trajectory")
 	for kind in [121,122]:
@@ -64,7 +64,7 @@ func run() -> void:
 			for i in range(3):
 				check(volley[i].kind==5 and is_equal_approx(volley[i].velocity.length(),260.0) and absf(angle_difference(aim,volley[i].velocity.angle())-deg_to_rad(-8+8*i))<0.0001,"arm%d uses constant-speed minus8/zero/plus8degree spread at every range"%kind)
 		check(Catalog.fire_channel(kind,"triple").interval_seconds==0.36,"arm cadence is360ms")
-	check(not Boss.emit(body(),"left_enrage",Vector2(310,350),0.18)[0].velocity.distance_to(left[0].velocity)<0.001,"fan retargets current cockpit for each volley")
+	check(not Boss.emit(body(),"left_enrage",Vector2(310,350),0.21)[0].velocity.distance_to(left[0].velocity)<0.001,"fan retargets current cockpit for each volley")
 	Rng.state = 0x50000
 	var before: int = Rng.state
 	Boss.emit(body(),"left_enrage",player)
@@ -105,10 +105,10 @@ func run() -> void:
 	g.player = player
 	g.enemies.replace_all(parts([122,123,124]))
 	g.bullets.clear()
-	Pool.body(g,0.18)
+	Pool.body(g,0.21)
 	check(g.bullets.is_empty(),"actual bullet emitter suppresses enrage while one arm survives")
 	g.enemies.replace_all(parts([123,124]))
-	Pool.body(g,0.18)
+	Pool.body(g,0.21)
 	var emitted: Array = []
 	for shot in g.bullets:
 		if shot.kind==6: emitted.append(shot)
