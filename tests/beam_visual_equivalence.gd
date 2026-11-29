@@ -8,7 +8,9 @@ const PATH="res://tests/fixtures/beam_before_visual_refactor.json"
 var rows: Array=[]
 func _initialize() -> void:
 	var owner: Dictionary=Catalog.create(95,Vector2(200,70))
-	var spec: Dictionary=Catalog.definition(95).beam_profiles[0]
+	# Historical1x generic rendering remains stable; configured1.8x visuals have dedicated tests.
+	var spec: Dictionary=Catalog.definition(95).beam_profiles[0].duplicate()
+	spec.surrounding_scale=1.0
 	var fx=FX.new()
 	for tick in range(1200):
 		var age: float=tick/60.0

@@ -26,6 +26,7 @@ static func prepare_phase(authored: Dictionary, default_period: float = 15) -> D
 static func prepare(spec: Dictionary) -> Dictionary:
 	var profile: Dictionary={"name":spec.name,"gate":spec.gate,"origin":Vector2(spec.origin[0],spec.origin[1]),"color":Color(spec.color),"default_phase":prepare_phase(spec,float(spec.period_seconds))}
 	for field in ["period_seconds","telegraph_seconds","active_seconds","length","width","telegraph_width"]:profile[field]=float(spec[field])
+	profile.surrounding_scale=float(spec.get("surrounding_scale",1))
 	profile.damage_scale=float(spec.get("damage_scale",1))
 	profile.width_transition_seconds=float(spec.get("width_transition_seconds",0))
 	var phases: Array=[]

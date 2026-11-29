@@ -6,18 +6,9 @@
     75,
     175
   ],
-  "positions": [
-    [
-      25,
-      125
-    ],
-    [
-      325,
-      125
-    ]
-  ],
-  "appearance_seconds": 1.5,
-  "initial_scale": 0.1,
-  "initial_opacity": 0.1,
-  "beam_color": "#ff3650"
+  "beam_color": "#ff3650",
+  "cross_period_seconds": 4,
+  "spread_degrees": 3,
+  "music_fade_seconds": 2,
+  "charge_scale": 6
 }

@@ -1,8 +1,9 @@
 extends RefCounted
-## Boss-owned deadline hazards: separate from damageable enemies and boss parts.
+## Boss-owned deadline and crossing beams; rendering, music and effects stay outside.
 const Catalog=preload("res://scripts/enemy_catalog.gd")
 const Beams=preload("res://scripts/beam_attack.gd")
 const Profile=preload("res://scripts/beam_profile.gd")
+const Geometry=preload("res://scripts/entity_geometry.gd")
 const Pilot=preload("res://scripts/pilot_geometry.gd")
 const SETTINGS_PATH: String="res://data/boss_timeout.json"
 const EPSILON: float=0.0000001
@@ -11,30 +12,24 @@ var owner: Dictionary={}
 var elapsed: float=0
 var limit: float=0
 var finished: bool=false
-var actors: Array=[]
+var triggered: bool=false
 var beam_profile: Dictionary={}
-func _init() -> void:
-	# Reuse stage5 beam width, growth envelope, color layers, particles and collision.
+var retiring: Array=[]
+var retirement_age: float=0
+func reset() -> void:
+	owner={};elapsed=0;limit=0;finished=false;triggered=false
+	retiring.clear();retirement_age=0
+func start(boss: Dictionary,stage: int) -> void:
+	reset();owner=boss
+	limit=float(settings.seconds_by_stage[stage-1])
 	var spec: Dictionary=Catalog.definition(95).beam_attacks[0].duplicate(true)
-	spec.name="reaper_tracking"
-	spec.gate="always"
-	spec.origin=[25,7]
-	spec.color=settings.beam_color
-	spec.continuous=true
-	spec.beams=[{"from_degrees":0,"to_degrees":0}]
+	var center: Vector2=Geometry.sprite_center(owner,Catalog.for_actor(owner))-Vector2(owner.pos)
+	spec.name="timeout_cross";spec.gate="immediate"
+	spec.origin=[center.x,center.y]
+	spec.color=settings.beam_color;spec.continuous=true;spec.surrounding_scale=1
+	spec.beams=[{"from_degrees":0,"to_degrees":0},{"from_degrees":0,"to_degrees":0}]
 	spec.erase("health_phases")
 	beam_profile=Profile.prepare(spec)
-func reset() -> void:
-	for actor in actors:actor.hp=0
-	actors.clear()
-	owner={}
-	elapsed=0
-	limit=0
-	finished=false
-func start(boss: Dictionary,stage: int) -> void:
-	reset()
-	owner=boss
-	limit=float(settings.seconds_by_stage[stage-1])
 func visible() -> bool:
 	return not finished and not owner.is_empty() and owner.get("hp",0)>0
 func remaining() -> int:
@@ -43,30 +38,34 @@ func advance(player: Vector2,seconds: float) -> Array:
 	if not visible():return []
 	elapsed+=seconds
 	if elapsed+EPSILON<limit:return []
-	if actors.is_empty():
-		for i in range(settings.positions.size()):
-			var point: Array=settings.positions[i]
-			actors.append({"pos":Vector2(point[0],point[1]),"pose_pivot":Vector2(25,25),"pose_angle":0.0,"hp":1.0,"entity_id":-1001-i,"scale":float(settings.initial_scale),"opacity":float(settings.initial_opacity)})
+	if triggered:retirement_age+=seconds
+	triggered=true
 	var age: float=maxf(0,elapsed-limit)
-	var progress: float=clampf(age/float(settings.appearance_seconds),0,1)
-	var result: Array=[]
-	for actor in actors:
-		var center: Vector2=actor.pos+Vector2(25,25)
-		var heading: Vector2=(player+Pilot.COCKPIT-center).normalized()
+	var active_age: float=maxf(0,age-float(beam_profile.telegraph_seconds))
+	var offset: float=deg_to_rad(float(settings.spread_degrees))*cos(TAU*active_age/float(settings.cross_period_seconds))
+	var result: Array=Beams.sample(owner,beam_profile,age)
+	for i in range(result.size()):
+		var beam: Dictionary=result[i]
+		var heading: Vector2=(player+Pilot.COCKPIT-beam.origin).normalized()
 		if heading==Vector2.ZERO:heading=Vector2.DOWN
-		actor.pose_angle=heading.angle()+PI/2
-		actor.scale=lerpf(float(settings.initial_scale),1,progress)
-		actor.opacity=lerpf(float(settings.initial_opacity),1,progress)
-		if age+EPSILON>=float(settings.appearance_seconds):
-			result.append_array(Beams.sample(actor,beam_profile,maxf(0,age-float(settings.appearance_seconds))))
+		beam.end=beam.origin+heading.rotated(offset*(1 if i==0 else -1))*float(beam_profile.length)
+		if not beam.damaging:
+			beam.charge_scale=float(settings.charge_scale)
+			beam.surrounding_scale=float(settings.charge_scale)
 	return result
-## Return explosion positions; lifecycle owns effects and sounds.
-func defeat() -> Array:
-	if finished:return []
+func retire_existing(segments: Array) -> void:
+	retiring.clear();retirement_age=0
+	for beam in segments:
+		if not is_same(beam.source,owner):continue
+		var tail: Dictionary=beam.duplicate()
+		tail.damaging=false;tail.retiring=true;tail.retire_width=float(beam.visual_width)
+		retiring.append(tail)
+func retirement_segments() -> Array:
+	if not visible() or retirement_age+EPSILON>=float(beam_profile.width_transition_seconds):
+		retiring.clear();return []
+	var progress: float=smoothstep(0,float(beam_profile.width_transition_seconds),retirement_age)
+	for tail in retiring:tail.visual_width=lerpf(float(tail.retire_width),float(beam_profile.telegraph_width),progress)
+	return retiring
+func defeat() -> void:
 	finished=true
-	var positions: Array=[]
-	for actor in actors:
-		actor.hp=0
-		positions.append(actor.pos)
-	actors.clear()
-	return positions
+	retiring.clear()

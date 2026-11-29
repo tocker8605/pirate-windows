@@ -27,7 +27,7 @@ static func sample(owner: Dictionary,spec: Dictionary,age: float,selected: Dicti
 		var direction: Vector2=Vector2.UP.rotated(angle+float(owner.get("pose_angle",0)))
 		result.append({"source":owner,"name":spec.name,"origin":origin,"end":origin+direction*float(spec.length),
 			"width":float(spec.telegraph_width) if telegraph else float(spec.width),"visual_width":visible_width,"damaging":not telegraph,
-			"color":spec.color,"damage_scale":float(spec.damage_scale),"age":age})
+			"color":spec.color,"surrounding_scale":float(spec.get("surrounding_scale",1)),"damage_scale":float(spec.damage_scale),"age":age})
 	return result
 static func advance(owner: Dictionary,seconds: float,scroll_stopped: bool) -> Array:
 	if owner.is_empty() or owner.get("hp",0)<=0:return []
@@ -45,11 +45,11 @@ static func advance_profiles(owner: Dictionary,specs: Array,seconds: float,scrol
 		result.append_array(sample(owner,spec,Timeline.sample_age(clock),clock.phase,int(clock.choice)))
 	owner.beam_states=states
 	return result
-static func advance_world(g: Node,seconds: float) -> void:
+static func advance_world(g: Node,seconds: float,include_boss: bool = true) -> void:
 	g.enemy_beams.clear()
 	if g.boss_death_remaining_seconds>0:return
 	var stopped: bool=absf(g.scroll_speed)<Timeline.EPSILON
-	if not g.boss.is_empty():g.enemy_beams.append_array(advance(g.boss,seconds,stopped))
+	if include_boss and not g.boss.is_empty():g.enemy_beams.append_array(advance(g.boss,seconds,stopped))
 	for actor in g.enemies:g.enemy_beams.append_array(advance(actor,seconds,stopped))
 static func alive(beam: Dictionary) -> bool:return beam.source.get("hp",0)>0
 static func hits(beam: Dictionary,center: Vector2,radius: float) -> bool:

@@ -1,5 +1,6 @@
 class_name PirateHUD
 extends RefCounted
+const SpriteFont=preload("res://scripts/menu_sprite_font.gd")
 const Weapons = preload("res://scripts/player_weapons.gd")
 ## Original pichud/picbhp artwork and 400x480 pixel layout.
 static func masked(canvas: Node2D, art: RefCounted, id: String, pos: Vector2, rect: Rect2i, mask: Vector2i) -> void:
@@ -35,3 +36,6 @@ static func render(canvas: Node2D, art: RefCounted, hull: int, energy: float, we
 	if boss_hp >= 0:
 		masked(canvas,art,"picbhp",Vector2(60,455),Rect2i(0,0,284,24),Vector2i(0,24))
 		opaque(canvas,art,"picbhp",Vector2(92,457),Rect2i(0,48,boss_bar_width(boss_hp,boss_max),20))
+
+static func draw_boss_timer(canvas: Node2D,seconds: int) -> void:
+	if seconds>=0:SpriteFont.centered(canvas,7,str(seconds),true)

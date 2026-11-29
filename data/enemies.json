@@ -3839,6 +3839,7 @@
       "beam_attacks": [
         {
           "name": "chest_sweep",
+          "surrounding_scale": 1.8,
           "gate": "scroll_stopped",
           "origin": [
             0.079745,

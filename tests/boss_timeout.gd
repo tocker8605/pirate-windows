@@ -2,112 +2,119 @@ extends SceneTree
 const Game=preload("res://scripts/game.gd")
 const Catalog=preload("res://scripts/enemy_catalog.gd")
 const Beams=preload("res://scripts/beam_attack.gd")
-const Actions=preload("res://scripts/combat_actions.gd")
+const Geometry=preload("res://scripts/entity_geometry.gd")
 const Pilot=preload("res://scripts/pilot_geometry.gd")
+const Actions=preload("res://scripts/combat_actions.gd")
+const FX=preload("res://scripts/combat_vfx.gd")
+const Muzzle=preload("res://scripts/beam_muzzle_effect.gd")
 const Rng=preload("res://scripts/random.gd")
-var checks: int=0
-var failures: int=0
-func check(ok: bool,message: String) -> void:
+var checks:int=0
+var failures:int=0
+func check(ok:bool,message:String)->void:
 	checks+=1
 	if not ok:failures+=1;push_error("FAIL: "+message)
-func _initialize() -> void:call_deferred("run")
-func run() -> void:
-	var g=Game.new()
-	g.automatic=false;g.mute=true
-	root.add_child(g)
-	await process_frame
-	g.set_process(false)
+func _initialize()->void:call_deferred("run")
+func run()->void:
+	var g=Game.new();g.automatic=false;g.mute=true
+	root.add_child(g);await process_frame;g.set_process(false)
 	g.run_settings=g.run_settings.with_boss_rush(true)
 	g._load_stage(1);g.events=[];g.supply_director.schedule.clear()
 	var timer=g.boss_timeout
-	check(timer.remaining()==-1,"deadline is hidden before actual boss spawn")
+	check(timer.remaining()==-1,"timer hidden before boss spawn")
+	var before_rng:int=Rng.state
 	for stage in range(1,6):
-		timer.start(Catalog.create(90+stage,Vector2(200,80)),stage)
-		var limit: int=175 if stage==5 else 75
-		check(timer.remaining()==limit,"stage%d has correct boss deadline"%stage)
-		check(timer.advance(g.player,limit-0.001).is_empty() and timer.actors.is_empty() and timer.remaining()==1,"deadline cannot activate early")
-		timer.advance(g.player,0.001)
-		check(timer.remaining()==0 and timer.actors.size()==2,"expiry creates exactly two reapers")
+		var boss:Dictionary=Catalog.create(90+stage,Vector2(200,80))
+		timer.start(boss,stage)
+		var limit:int=175 if stage==5 else 75
+		check(timer.remaining()==limit,"correct per-stage deadline")
+		check(timer.advance(g.player,limit-0.001).is_empty() and not timer.triggered,"no early timeout")
+		var warning:Array=timer.advance(g.player,0.001)
+		check(timer.triggered and timer.remaining()==0 and warning.size()==2,"deadline immediately creates two boss telegraphs")
+		for i in range(2):
+			var beam:Dictionary=warning[i]
+			var aim:Vector2=(g.player+Pilot.COCKPIT-beam.origin).normalized()
+			check(is_same(beam.source,boss) and beam.origin.distance_to(Geometry.sprite_center(boss,Catalog.for_actor(boss)))<0.001,"beams originate at current boss body centre")
+			check(not beam.damaging and beam.visual_width==1 and absf(angle_difference(aim.angle(),(beam.end-beam.origin).angle())-deg_to_rad(3 if i==0 else -3))<0.001,"telegraphs begin at plus/minus3degrees")
+		check(timer.advance(g.player,1.999).all(func(b):return not b.damaging),"full two-second prediction window")
+		check(timer.advance(g.player,0.001).all(func(b):return b.damaging and absf(b.visual_width-1)<0.001),"firing starts at2seconds with thin visual width")
+		check(timer.advance(g.player,0.1).all(func(b):return absf(b.visual_width-3)<0.001),"original200ms growth envelope retained")
+		check(timer.advance(g.player,0.1).all(func(b):return absf(b.visual_width-5)<0.001 and b.color.r>b.color.b),"active red beams reach5pixels")
+		for phase in [0.0,1.0,2.0,3.0,4.0,1000.0]:
+			timer.elapsed=limit+2+phase
+			var beams:Array=timer.advance(g.player,0)
+			for i in range(2):
+				var beam:Dictionary=beams[i]
+				var aim:Vector2=(g.player+Pilot.COCKPIT-beam.origin).normalized()
+				var angle:float=deg_to_rad(3)*cos(TAU*phase/4)*(1 if i==0 else -1)
+				check(beam.damaging and (beam.end-beam.origin).normalized().distance_to(aim.rotated(angle))<0.001,"mirrored crossing beams complete full cycle in4seconds without expiry")
+		g.player=Vector2(25,325)
+		timer.elapsed=limit+2
+		var retargeted:Array=timer.advance(g.player,0)
+		var direction:Vector2=(retargeted[0].end-retargeted[0].origin).normalized().rotated(-deg_to_rad(3))
+		check(direction.dot((g.player+Pilot.COCKPIT-retargeted[0].origin).normalized())>0.9999,"crossing pair retargets moving player")
+	check(Rng.state==before_rng,"timeout tracking consumes no gameplay randomness")
 	timer.reset()
 	g.events=[{"at":0,"action":"spawn","definition_id":91,"position":[200,-100]}]
-	g.event_cursor=0;g.stage_elapsed_seconds=0.01;g._read_events()
-	check(is_same(timer.owner,g.boss) and timer.remaining()==75,"actual spawn event arms boss-owned timer")
-	var before_rng: int=Rng.state
-	check(timer.advance(g.player,75).is_empty(),"appearance phase has no beams")
-	for i in range(2):
-		check(timer.actors[i].pos==[Vector2(25,125),Vector2(325,125)][i],"reapers use requested top-left positions")
-		check(is_equal_approx(timer.actors[i].scale,0.1) and is_equal_approx(timer.actors[i].opacity,0.1),"reapers begin5x5 at10percent opacity")
-	timer.advance(g.player,0.75)
-	check(timer.actors.all(func(a):return is_equal_approx(a.scale,0.55) and is_equal_approx(a.opacity,0.55)),"appearance size and alpha interpolate together")
-	var beams: Array=timer.advance(g.player,0.75)
-	check(beams.size()==2 and beams.all(func(b):return not b.damaging and b.visual_width==1),"full-size arrival starts two-second nondamaging telegraph")
-	check(timer.actors.all(func(a):return a.scale==1 and a.opacity==1),"appearance completes at50x50 and100percent")
-	beams=timer.advance(g.player,1.999)
-	check(beams.all(func(b):return not b.damaging),"telegraph lasts entire two seconds")
-	beams=timer.advance(g.player,0.001)
-	check(beams.all(func(b):return b.damaging and absf(b.visual_width-1)<0.001 and b.width==5),"beam starts firing at2seconds with original5px collision width")
-	beams=timer.advance(g.player,0.1)
-	check(beams.all(func(b):return absf(b.visual_width-3)<0.001),"beam expands using stage5's200ms envelope")
-	beams=timer.advance(g.player,0.1)
-	check(beams.all(func(b):return absf(b.visual_width-5)<0.001 and b.color.r>b.color.b),"beam reaches5px with red palette")
-	var boss_profile: Dictionary=Catalog.definition(95).beam_profiles[0]
-	check(timer.beam_profile.telegraph_seconds==boss_profile.telegraph_seconds and timer.beam_profile.width==boss_profile.width and timer.beam_profile.width_transition_seconds==boss_profile.width_transition_seconds,"reapers inherit stage5 beam timing and width")
-	g.player=Vector2(20,30)
-	beams=timer.advance(g.player,1000)
-	check(beams.size()==2 and beams.all(func(b):return b.damaging and absf(b.visual_width-5)<0.001),"tracking lasers have no expiry or repeated telegraph")
-	for i in range(2):
-		var target: Vector2=g.player+Pilot.COCKPIT
-		var direction: Vector2=(beams[i].end-beams[i].origin).normalized()
-		check(direction.dot((target-beams[i].origin).normalized())>0.9999,"each beam tracks current cockpit")
-		check(Vector2.UP.rotated(timer.actors[i].pose_angle).dot(direction)>0.9999,"reaper sprite faces its laser target")
-	check(Rng.state==before_rng,"deadline, facing and tracking use no gameplay randomness")
-	g.shots.append({"pos":Vector2(35,135),"kind":1,"alive":true,"impact_remaining_seconds":-1})
-	Actions.resolve_shots(g)
-	g.player=Vector2(175,400);g.beam_remaining_seconds=1
-	Actions.apply_beam(g)
-	check(timer.actors.all(func(a):return a.hp==1) and g.enemies.is_empty(),"reapers are outside all normal attack targets and boss part gates")
-	g.enemy_beams=timer.advance(g.player,0.1)
-	g.hp=100;g.invulnerability_seconds=0;g.shield_remaining_seconds=6
-	Actions.resolve_enemy_beams(g)
-	var first_hp: float=g.hp
-	check(first_hp<100,"tracking lasers inflict damage even while player shield is active")
-	Actions.resolve_enemy_beams(g)
-	check(g.hp==first_hp,"overlapping beams preserve normal post-hit invulnerability")
-	for i in range(10):
-		g.invulnerability_seconds=0
-		Actions.resolve_enemy_beams(g)
-	check(g.hp<=0,"sustained beam contact can kill the player")
+	g.stage_elapsed_seconds=0.01;g.event_cursor=0;g._read_events()
+	check(is_same(timer.owner,g.boss) and timer.remaining()==75,"actual boss spawn arms timer")
+	g.events=[]
+	timer.elapsed=75
+	var warning:Array=timer.advance(g.player,0)
+	var fx=FX.new();fx.emit_enemy_beam_sources(warning,1.0/60)
+	var cores:Array=fx.particles.filter(func(p):return p.get("enemy_beam_core",false))
+	check(fx.particles.size()>=13 and cores.size()==1 and cores[0].size==6,"timeout charge keeps12inward particles with a compact central core")
+	check(cores[0].get("enemy_beam_charge_strength",1)==6,"timeout charge enables threatening rings")
+	timer.elapsed=77.25
+	fx.emit_enemy_beam_sources(timer.advance(g.player,0),1.0/60)
+	var firing_core:Dictionary=fx.particles.filter(func(p):return p.get("enemy_beam_core",false) and p.enemy_beam_stage==Muzzle.Stage.FIRING)[0]
+	check(cores[0].size==firing_core.size*0.5,"timeout charge central circle is half the firing circle diameter")
+	g._load_stage(5);g.events=[];g.supply_director.schedule.clear()
+	g.boss=Catalog.create(95,Vector2(200,70));timer.start(g.boss,5)
+	g.scroll_speed=0;g.scroll_target=0
+	g.enemy_beams=Beams.sample(g.boss,Catalog.definition(95).beam_profiles[0],3)
+	timer.elapsed=174.99;g.invulnerability_seconds=999
+	g._play_boss_music("boss01")
+	g.audio.sync(false,false)
+	g._tick(Vector2.ZERO,false,false,false)
+	check(timer.triggered and is_equal_approx(g.audio.fade_remaining,2),"timeout starts BGM fade immediately")
+	var tails:Array=g.enemy_beams.filter(func(b):return b.get("retiring",false))
+	check(tails.size()==2 and tails.all(func(b):return not b.damaging and b.visual_width==5),"old stage5 beams lose collision immediately and start shrink from5px")
+	check(Muzzle.emitters(tails).is_empty(),"retiring beams do not spawn new charge particles")
+	check(g.enemy_beams.filter(func(b):return b.name=="timeout_cross").size()==2,"new red warning pair replaces stage5 normal beam")
+	g._tick(Vector2.ZERO,false,false,false,0.1)
+	tails=g.enemy_beams.filter(func(b):return b.get("retiring",false))
+	check(tails.size()==2 and absf(tails[0].visual_width-3)<0.001,"stage5 old beams narrow through3px after100ms")
+	timer.retirement_age=0.1999
+	check(timer.retirement_segments()[0].visual_width<1.001,"old beam reaches1px before removal")
+	g._tick(Vector2.ZERO,false,false,false,0.1)
+	check(g.enemy_beams.all(func(b):return b.name=="timeout_cross"),"old stage5 body laser stays suppressed after shrink")
+	g.audio.advance_music_fade(0.8)
+	check(absf(g.audio.music_gain-0.5)<0.001 and g.music.playing,"music reaches half amplitude at1second")
+	g.audio.sync(false,false)
+	check(g.music.volume_db< -13.9 and g.music.volume_db> -14.1,"ordinary audio sync preserves fade gain")
+	g.audio.sync(false,true);g.audio.advance_music_fade(0.5)
+	check(absf(g.audio.fade_remaining-1)<0.001,"pause freezes fade with simulation")
+	g.audio.sync(true,false);g.audio.advance_music_fade(0.25)
+	check(g.music.volume_db== -80,"mute stays effective during fade")
+	g.audio.sync(false,false);g.audio.advance_music_fade(0.75)
+	check(not g.music.playing and g.audio.music_gain==0,"BGM stops after full2seconds")
+	g._play_music("bgm02");g.audio.sync(false,false)
+	check(g.music.playing and g.audio.music_gain==1 and g.music.volume_db== -8,"next music starts at normal volume")
+	timer.elapsed=178
+	g.enemy_beams=timer.advance(g.player,0)
+	var held:Dictionary=g.enemy_beams[0]
 	g.hp=100;g.invulnerability_seconds=0
-	var held: Dictionary=g.enemy_beams[0]
-	var old_score: int=g.score
+	# Place cockpit on one of the two active lines.
+	g.player=g.enemy_beams[0].origin+(g.enemy_beams[0].end-g.enemy_beams[0].origin).normalized()*100-Pilot.COCKPIT
+	Actions.resolve_enemy_beams(g)
+	check(g.hp<100,"new crossed beams use shared damage pipeline")
 	g._damage_boss(10000)
-	check(g.boss_defeated and timer.actors.is_empty() and g.enemy_beams.is_empty() and timer.remaining()==-1,"boss death instantly removes reapers, beams and timer")
-	check(not Beams.alive(held) and g.explosions.size()==2,"all reapers die with explosions and stale beam references cannot hurt")
-	check(g.score-old_score==3000*g.run_settings.difficulty,"reapers add no kill score")
-	check(timer.advance(g.player,1000).is_empty(),"defeated boss can never respawn reapers")
-	g._load_stage(2);g.events=[];g.supply_director.schedule.clear()
-	check(timer.actors.is_empty() and timer.owner.is_empty() and timer.remaining()==-1,"stage transition resets all deadline state")
-	g.boss=Catalog.create(92,Vector2(200,80));timer.start(g.boss,2)
-	g.flow.state="paused"
+	check(timer.remaining()==-1 and g.enemy_beams.is_empty() and timer.retiring.is_empty() and not Beams.alive(held),"boss defeat clears all timeout and retiring hazards")
+	check(g.explosions.is_empty(),"no reaper actors or explosions remain")
+	g._load_stage(1);g.events=[];g.supply_director.schedule.clear()
+	check(not timer.triggered and timer.owner.is_empty(),"next stage resets deadline trigger")
+	g.boss=Catalog.create(91,Vector2(200,80));timer.start(g.boss,1);g.flow.state="paused"
 	g._tick(Vector2.ZERO,false,false,false,10)
-	check(timer.remaining()==75,"pause freezes boss deadline")
-	g._load_stage(1);g.events=[];g.supply_director.schedule.clear()
-	g.boss=Catalog.create(91,Vector2(200,80));timer.start(g.boss,1)
-	timer.elapsed=74.99
-	g._tick(Vector2.ZERO,false,false,false)
-	check(timer.actors.size()==2 and timer.remaining()==0 and g.enemy_beams.is_empty(),"real game tick crosses deadline into harmless appearance")
-	timer.elapsed=78.7
-	g.invulnerability_seconds=0
-	g._tick(Vector2.ZERO,false,false,false)
-	check(g.enemy_beams.size()==2 and g.enemy_beams.all(func(b):return b.damaging) and g.hp<100,"real game tick connects persistent tracking beams to damage")
-	g._load_stage(1);g.events=[];g.supply_director.schedule.clear()
-	g.boss=Catalog.create(91,Vector2(200,80));timer.start(g.boss,1)
-	g._damage_boss(10000)
-	check(timer.actors.is_empty() and g.explosions.is_empty(),"early boss defeat never creates reaper explosions")
-	g.audio.stop_all()
-	await create_timer(0.2).timeout
-	g.queue_free()
-	await process_frame
-	await create_timer(0.2).timeout
-	print("RESULT: %d checks, %d failures"%[checks,failures])
-	quit(0 if failures==0 else 1)
+	check(timer.remaining()==75,"pause still freezes boss deadline")
+	g.audio.stop_all();await create_timer(0.2).timeout;g.queue_free();await process_frame;await create_timer(0.2).timeout
+	print("RESULT: %d checks, %d failures"%[checks,failures]);quit(0 if failures==0 else 1)

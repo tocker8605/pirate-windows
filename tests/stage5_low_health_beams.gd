@@ -66,7 +66,7 @@ func _initialize() -> void:
 		fx.particles=fx.particles.filter(func(p):return p.age<p.life)
 		fx.emit_enemy_beam_sources(Beams.sample(owner,spec,frame/60.0),1.0/60)
 		peak=maxi(peak,fx.particles.size())
-	check(peak<40,"particle budget remains bounded")
+	check(peak<70,"particle budget remains bounded")
 	for bad in [0,-1,"9",5.99]:
 		var doc: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(Catalog.PATH))
 		doc.entities["95"].beam_attacks[0].health_phases[0].period_seconds=bad

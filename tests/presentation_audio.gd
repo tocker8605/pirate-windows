@@ -141,7 +141,7 @@ func run() -> void:
 	game.run_settings = game.run_settings.with_boss_rush(true)
 	game._load_stage(4)
 	game.delta_seconds = 0.03
-	check(game.map_mode==1 and game.scroll_speed==(20/0.03),"Boss Rush Case14 retains takeoff initialization separately from Case4")
+	check(game.background_y==480 and game.map_mode==3 and is_equal_approx(game.scroll_speed,2/0.03),"Boss Rush stage4 starts in the lunar cavern at its configured scroll speed")
 	game.run_settings = game.run_settings.with_boss_rush(false)
 	for stage in range(1,5):
 		game._load_stage(stage)

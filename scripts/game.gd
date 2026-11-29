@@ -245,6 +245,7 @@ func _tick(direction: Vector2, firing: bool, use_laser: bool, use_shield: bool, 
 	frame += 1
 	stage_elapsed_seconds += delta_seconds
 	clock.begin()
+	audio.advance_music_fade(seconds)
 	animation = clock.animation-1
 	var alive: bool = death_remaining_seconds==0
 	slow_movement_active = slow_movement and alive
@@ -335,8 +336,7 @@ func _tick(direction: Vector2, firing: bool, use_laser: bool, use_shield: bool, 
 	if state in ["menu","loading"]:
 		if clock.recover(death_remaining_seconds==0,seconds) and not firing: energy = minf(100,energy+1)
 		return
-	EnemyBeams.advance_world(self,seconds)
-	enemy_beams.append_array(boss_timeout.advance(player,seconds))
+	_advance_enemy_beams(seconds)
 	_resolve_shots()
 	_update_items()
 	_update_bullets()
@@ -354,6 +354,16 @@ func _update_scenery() -> void:
 	if scroll_speed>scroll_target: scroll_speed = move_toward(scroll_speed,scroll_target,222.222222222222*delta_seconds)
 	if scroll_speed<scroll_target: scroll_speed = move_toward(scroll_speed,scroll_target,222.222222222222*delta_seconds)
 	Scenery.advance_clouds(clouds,scroll_speed,delta_seconds)
+
+func _advance_enemy_beams(seconds: float) -> void:
+	var already_timed_out: bool=boss_timeout.triggered
+	var timeout_beams: Array=boss_timeout.advance(player,seconds)
+	if not already_timed_out and boss_timeout.triggered:
+		if stage==5:boss_timeout.retire_existing(enemy_beams)
+		audio.fade_out_music(float(boss_timeout.settings.music_fade_seconds))
+	EnemyBeams.advance_world(self,seconds,not (stage==5 and boss_timeout.triggered))
+	enemy_beams.append_array(boss_timeout.retirement_segments())
+	enemy_beams.append_array(timeout_beams)
 
 func _apply_beam() -> void:
 	CombatActions.apply_beam(self)
