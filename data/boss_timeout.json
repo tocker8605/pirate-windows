@@ -10,5 +10,15 @@
   "cross_period_seconds": 4,
   "spread_degrees": 3,
   "music_fade_seconds": 2,
-  "charge_scale": 6
+  "charge_scale": 6,
+  "origin_uv_by_stage": {
+    "3": [
+      0.5008,
+      0.542962356792144
+    ],
+    "4": [
+      0.5004496402877698,
+      0.6066115702479339
+    ]
+  }
 }

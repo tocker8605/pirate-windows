@@ -23,7 +23,10 @@ func start(boss: Dictionary,stage: int) -> void:
 	reset();owner=boss
 	limit=float(settings.seconds_by_stage[stage-1])
 	var spec: Dictionary=Catalog.definition(95).beam_attacks[0].duplicate(true)
-	var center: Vector2=Geometry.sprite_center(owner,Catalog.for_actor(owner))-Vector2(owner.pos)
+	var definition: Dictionary=Catalog.for_actor(owner)
+	var center: Vector2=Geometry.sprite_center(owner,definition)-Vector2(owner.pos)
+	var uv: Array=settings.get("origin_uv_by_stage",{}).get(str(stage),[])
+	if not uv.is_empty():center=Geometry.image_point(definition,Vector2.ZERO,Vector2(uv[0],uv[1]),Geometry.sprite_native_size(definition))
 	spec.name="timeout_cross";spec.gate="immediate"
 	spec.origin=[center.x,center.y]
 	spec.color=settings.beam_color;spec.continuous=true;spec.surrounding_scale=1

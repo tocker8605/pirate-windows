@@ -33,7 +33,10 @@ func run()->void:
 		for i in range(2):
 			var beam:Dictionary=warning[i]
 			var aim:Vector2=(g.player+Pilot.COCKPIT-beam.origin).normalized()
-			check(is_same(beam.source,boss) and beam.origin.distance_to(Geometry.sprite_center(boss,Catalog.for_actor(boss)))<0.001,"beams originate at current boss body centre")
+			var expected_origin: Vector2=Geometry.sprite_center(boss,Catalog.for_actor(boss))
+			if stage==3:expected_origin=Geometry.image_point(Catalog.for_actor(boss),boss.pos,Vector2(626.0/1250.0,663.5/1222.0))
+			if stage==4:expected_origin=Geometry.image_point(Catalog.for_actor(boss),boss.pos,Vector2(556.5/1112.0,734.0/1210.0))
+			check(is_same(beam.source,boss) and beam.origin.distance_to(expected_origin)<0.001,"beams originate at authored chest for stage3/4 and unchanged centre for other bosses")
 			check(not beam.damaging and beam.visual_width==1 and absf(angle_difference(aim.angle(),(beam.end-beam.origin).angle())-deg_to_rad(3 if i==0 else -3))<0.001,"telegraphs begin at plus/minus3degrees")
 		check(timer.advance(g.player,1.999).all(func(b):return not b.damaging),"full two-second prediction window")
 		check(timer.advance(g.player,0.001).all(func(b):return b.damaging and absf(b.visual_width-1)<0.001),"firing starts at2seconds with thin visual width")
@@ -52,6 +55,14 @@ func run()->void:
 		var retargeted:Array=timer.advance(g.player,0)
 		var direction:Vector2=(retargeted[0].end-retargeted[0].origin).normalized().rotated(-deg_to_rad(3))
 		check(direction.dot((g.player+Pilot.COCKPIT-retargeted[0].origin).normalized())>0.9999,"crossing pair retargets moving player")
+	for stage in [3,4]:
+		var boss:Dictionary=Catalog.create(90+stage,Vector2(200,80))
+		timer.start(boss,stage);timer.elapsed=77.5
+		var first:Vector2=timer.advance(g.player,0)[0].origin
+		boss.pos+=Vector2(30,-20)
+		check(timer.advance(g.player,0)[0].origin.distance_to(first+Vector2(30,-20))<0.001,"chest muzzle follows boss movement")
+		boss.pose_angle=0.25
+		check(timer.advance(g.player,0)[0].origin.distance_to(Geometry.world_point(boss,timer.beam_profile.origin))<0.001,"chest muzzle uses shared rigid pose geometry")
 	check(Rng.state==before_rng,"timeout tracking consumes no gameplay randomness")
 	timer.reset()
 	g.events=[{"at":0,"action":"spawn","definition_id":91,"position":[200,-100]}]
