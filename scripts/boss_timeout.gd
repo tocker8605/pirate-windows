@@ -1,5 +1,5 @@
 extends RefCounted
-## Boss-owned deadline and crossing beams; rendering, music and effects stay outside.
+## Boss-owned deadline and directly aimed beam; rendering, music and effects stay outside.
 const Catalog=preload("res://scripts/enemy_catalog.gd")
 const Beams=preload("res://scripts/beam_attack.gd")
 const Profile=preload("res://scripts/beam_profile.gd")
@@ -27,10 +27,11 @@ func start(boss: Dictionary,stage: int) -> void:
 	var center: Vector2=Geometry.sprite_center(owner,definition)-Vector2(owner.pos)
 	var uv: Array=settings.get("origin_uv_by_stage",{}).get(str(stage),[])
 	if not uv.is_empty():center=Geometry.image_point(definition,Vector2.ZERO,Vector2(uv[0],uv[1]),Geometry.sprite_native_size(definition))
-	spec.name="timeout_cross";spec.gate="immediate"
+	spec.name="timeout_aim";spec.gate="immediate"
 	spec.origin=[center.x,center.y]
 	spec.color=settings.beam_color;spec.continuous=true;spec.surrounding_scale=1
-	spec.beams=[{"from_degrees":0,"to_degrees":0},{"from_degrees":0,"to_degrees":0}]
+	spec.width=float(settings.beam_width)
+	spec.beams=[{"from_degrees":0,"to_degrees":0}]
 	spec.erase("health_phases")
 	beam_profile=Profile.prepare(spec)
 func visible() -> bool:
@@ -44,14 +45,21 @@ func advance(player: Vector2,seconds: float) -> Array:
 	if triggered:retirement_age+=seconds
 	triggered=true
 	var age: float=maxf(0,elapsed-limit)
-	var active_age: float=maxf(0,age-float(beam_profile.telegraph_seconds))
-	var offset: float=deg_to_rad(float(settings.spread_degrees))*cos(TAU*active_age/float(settings.cross_period_seconds))
 	var result: Array=Beams.sample(owner,beam_profile,age)
-	for i in range(result.size()):
-		var beam: Dictionary=result[i]
+	for beam in result:
 		var heading: Vector2=(player+Pilot.COCKPIT-beam.origin).normalized()
 		if heading==Vector2.ZERO:heading=Vector2.DOWN
-		beam.end=beam.origin+heading.rotated(offset*(1 if i==0 else -1))*float(beam_profile.length)
+		beam.end=beam.origin+heading*float(beam_profile.length)
+		if beam.damaging:
+			beam.joined_muzzle=true
+			beam.particles_outside_core=true
+			beam.surrounding_scale=float(settings.firing_surrounding_scale)
+			beam.bright_color=Color(settings.beam_inner_color)
+			beam.edge_color=Color(settings.beam_outer_color)
+			beam.bright_width=float(settings.beam_core_width)
+			beam.edge_width=float(settings.beam_edge_width)
+			beam.firing_core_scale=float(settings.firing_core_scale)
+			beam.muzzle_outline_width=float(settings.muzzle_outline_width)
 		if not beam.damaging:
 			beam.charge_scale=float(settings.charge_scale)
 			beam.surrounding_scale=float(settings.charge_scale)

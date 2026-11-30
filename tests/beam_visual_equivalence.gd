@@ -11,6 +11,7 @@ func _initialize() -> void:
 	# Historical1x generic rendering remains stable; configured1.8x visuals have dedicated tests.
 	var spec: Dictionary=Catalog.definition(95).beam_profiles[0].duplicate()
 	spec.surrounding_scale=1.0
+	spec.joined_muzzle=false
 	var fx=FX.new()
 	for tick in range(1200):
 		var age: float=tick/60.0

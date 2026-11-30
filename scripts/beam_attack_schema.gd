@@ -5,7 +5,7 @@ static func validate(value: Variant,prefix: String,errors: PackedStringArray) ->
 	var names: Array=[]
 	for spec in value:
 		if not spec is Dictionary:errors.append(prefix+"invalid beam attack");continue
-		Check.unknown_fields(spec,["name","gate","origin","period_seconds","telegraph_seconds","active_seconds","length","width","telegraph_width","color","surrounding_scale","damage_scale","width_transition_seconds","beams","health_phases"],prefix,errors)
+		Check.unknown_fields(spec,["name","gate","origin","period_seconds","telegraph_seconds","active_seconds","length","width","telegraph_width","color","joined_muzzle","surrounding_scale","damage_scale","width_transition_seconds","beams","health_phases"],prefix,errors)
 		if not spec.get("name") is String or spec.name.is_empty() or spec.name in names:errors.append(prefix+"invalid/duplicate beam attack name")
 		names.append(spec.get("name"))
 		if spec.get("gate") not in ["immediate","scroll_stopped"]:errors.append(prefix+"unknown beam start gate")
@@ -18,6 +18,7 @@ static func validate(value: Variant,prefix: String,errors: PackedStringArray) ->
 		if spec.has("width_transition_seconds"):
 			if not Check.number(spec.width_transition_seconds) or float(spec.width_transition_seconds)<0:errors.append(prefix+"invalid visual width transition")
 			elif timing and float(spec.width_transition_seconds)*2>float(spec.active_seconds):errors.append(prefix+"visual width transitions exceed the active duration")
+		if spec.has("joined_muzzle") and not spec.joined_muzzle is bool:errors.append(prefix+"invalid joined muzzle flag")
 		if spec.has("surrounding_scale") and (not Check.number(spec.surrounding_scale) or float(spec.surrounding_scale)<=0):errors.append(prefix+"invalid surrounding scale")
 		if spec.has("damage_scale") and (not Check.number(spec.damage_scale) or float(spec.damage_scale)<=0):errors.append(prefix+"invalid beam damage scale")
 		if not spec.get("color") is String or not Color.html_is_valid(spec.get("color","")):errors.append(prefix+"invalid beam color")

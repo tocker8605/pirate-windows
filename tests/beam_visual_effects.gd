@@ -32,6 +32,8 @@ func run() -> void:
 	var firing_core: Dictionary=fx.particles.filter(func(p):return p.get("enemy_beam_core",false) and p.enemy_beam_stage==Muzzle.Stage.FIRING)[0]
 	check(is_equal_approx(spec.surrounding_scale,1.8) and is_equal_approx(charge_core.get("enemy_beam_ring_scale",1)/6.0,0.3),"stage5 surrounding ring and range use30percent of timeout charge scale")
 	check(charge_core.size==4.5 and firing_core.size==12,"ordinary surrounding enhancement leaves filled centre circles unchanged")
+	check(spec.joined_muzzle and live[0].joined_muzzle,"authored muzzle join flag reaches rendered beam")
+	check(firing_core.enemy_beam_inner_color==Style.inner_color(live[0]) and Style.inner_color(live[0])==Style.HOT_CORE_COLOR,"normal beam and circular hot core use identical inner color")
 	check(firing_core.size>charge_core.size*2 and firing_core.size*0.8>=9,"stage2has an opaque core large enough to cover the beam junction")
 	check(firing_core.enemy_beam_effect and firing_core.life>=0.1,"muzzle cover is a particle drawn in the beam foreground layer")
 	check(firing_core.color==Style.core_color(live[0].color,true),"beam outer edge and stage2 particle edge use the identical shared color")
@@ -60,6 +62,10 @@ func run() -> void:
 		var document:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(Catalog.PATH))
 		document.entities["95"].beam_attacks[0].surrounding_scale=invalid
 		check(not Catalog.validate_document(document).is_empty(),"surrounding scale rejects nonpositive and nonnumeric authoring")
+	for invalid in [0,1,"true",null]:
+		var document:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(Catalog.PATH))
+		document.entities["95"].beam_attacks[0].joined_muzzle=invalid
+		check(not Catalog.validate_document(document).is_empty(),"muzzle join flag rejects nonboolean authoring")
 	var g=Game.new();g.automatic=false;g.mute=true
 	root.add_child(g)
 	await process_frame

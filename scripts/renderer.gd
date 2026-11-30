@@ -177,6 +177,7 @@ func _draw() -> void:
 		_draw_bullet(bullet)
 	BeamArt.draw(self,g.enemy_beams)
 	vfx.draw_particles(self,clampf(fraction,0,1),ParticleLayers.Layer.BEAM_FOREGROUND)
+	BeamArt.draw_muzzle_openings(self,g.enemy_beams)
 	if g.slow_movement_active and g.hp>0 and g.death_remaining_seconds<=0:
 		vfx.draw_player_focus(self,g.presentation.player(g),g.timeline())
 	if g.death_remaining_seconds>0:

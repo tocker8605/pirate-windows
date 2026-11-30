@@ -27,7 +27,7 @@ static func sample(owner: Dictionary,spec: Dictionary,age: float,selected: Dicti
 		var direction: Vector2=Vector2.UP.rotated(angle+float(owner.get("pose_angle",0)))
 		result.append({"source":owner,"name":spec.name,"origin":origin,"end":origin+direction*float(spec.length),
 			"width":float(spec.telegraph_width) if telegraph else float(spec.width),"visual_width":visible_width,"damaging":not telegraph,
-			"color":spec.color,"surrounding_scale":float(spec.get("surrounding_scale",1)),"damage_scale":float(spec.damage_scale),"age":age})
+			"color":spec.color,"joined_muzzle":bool(spec.get("joined_muzzle",false)),"surrounding_scale":float(spec.get("surrounding_scale",1)),"damage_scale":float(spec.damage_scale),"age":age})
 	return result
 static func advance(owner: Dictionary,seconds: float,scroll_stopped: bool) -> Array:
 	if owner.is_empty() or owner.get("hp",0)<=0:return []

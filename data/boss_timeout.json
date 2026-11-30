@@ -7,8 +7,6 @@
     175
   ],
   "beam_color": "#ff3650",
-  "cross_period_seconds": 4,
-  "spread_degrees": 3,
   "music_fade_seconds": 2,
   "charge_scale": 6,
   "origin_uv_by_stage": {
@@ -20,5 +18,13 @@
       0.5004496402877698,
       0.6066115702479339
     ]
-  }
+  },
+  "beam_width": 15,
+  "beam_core_width": 12,
+  "beam_edge_width": 2,
+  "firing_core_scale": 1.3,
+  "muzzle_outline_width": 2,
+  "beam_inner_color": "#fffafa",
+  "beam_outer_color": "#ffd3e2",
+  "firing_surrounding_scale": 2.34
 }
