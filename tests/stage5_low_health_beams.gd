@@ -15,6 +15,15 @@ func _initialize() -> void:
 	for hp in [2401,2400,1201,1200,1199]:
 		owner.hp=hp
 		check(is_same(Timeline.phase_for(owner,spec),spec.default_phase if hp>2400 else spec.health_phases[1] if hp>1200 else spec.health_phases[0]),"inclusive HP phase threshold")
+	var middle:Dictionary=Catalog.create(95,Vector2(200,70));middle.hp=2400
+	Beams.advance(middle,0,true)
+	check(middle.beam_states.chest_sweep.phase.period_seconds==12,"middle HP phase uses12second period")
+	check(Beams.advance(middle,6,true).is_empty(),"middle phase keeps six seconds of cooldown")
+	check(not Beams.advance(middle,6,true)[0].damaging and middle.beam_states.chest_sweep.phase_start==12,"middle phase restarts prediction at12seconds")
+	check(Beams.advance(middle,2,true)[0].damaging,"middle phase retains two-second charge")
+	middle.hp=1200
+	check(not Beams.advance(middle,10,true)[0].damaging and middle.beam_states.chest_sweep.phase_start==24,"low phase enters at middle12second boundary")
+	check(not Beams.advance(middle,6,true)[0].damaging and middle.beam_states.chest_sweep.phase_start==30,"low phase retains six-second period")
 	owner.hp=1200
 	var starts: Array=[[150,170],[210,190]]
 	var ends: Array=[[0,320],[360,40]]

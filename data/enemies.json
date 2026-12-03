@@ -3761,7 +3761,8 @@
                 37
               ]
             ]
-          }
+          },
+          "or_below_hp_ratio": 0.3333333333333333
         },
         {
           "name": "right_hinge_ring",
@@ -3786,7 +3787,8 @@
                 37
               ]
             ]
-          }
+          },
+          "or_below_hp_ratio": 0.3333333333333333
         }
       ],
       "damage_smoke": {
@@ -3903,7 +3905,8 @@
                   "from_degrees": 190,
                   "to_degrees": 340
                 }
-              ]
+              ],
+              "period_seconds": 12
             }
           ]
         }

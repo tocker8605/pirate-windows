@@ -8,6 +8,9 @@ static func validate(channel: Dictionary,role: String,entities: Dictionary,prefi
 	if channel.get("gate","") not in gates:
 		errors.append(prefix+"fire gate is unsupported for role "+role)
 		return
+	if channel.has("or_below_hp_ratio"):
+		var threshold: Variant=channel.or_below_hp_ratio
+		if role!="boss" or channel.gate!="parts_missing" or not Check.number(threshold) or float(threshold)<=0 or float(threshold)>1:errors.append(prefix+"invalid part gate HP alternative")
 	if channel.gate not in ["part_missing","part_alive","parts_missing"]:return
 	var ids: Variant=channel.get("part_ids") if channel.gate=="parts_missing" else [channel.get("part_id")]
 	if not ids is Array or ids.is_empty():errors.append(prefix+"part gate requires a nonempty part list");return

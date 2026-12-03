@@ -72,7 +72,9 @@ static func attach(e: Dictionary, b: Dictionary) -> void:
 	if int(e.kind)==CoreMotion.KIND and e.hp<CoreMotion.settings().detach_hp:
 		CoreMotion.detach(e)
 
-static func enabled(enemies: Variant, channel: Dictionary) -> bool:
+static func enabled(enemies: Variant, channel: Dictionary, owner: Dictionary = {}) -> bool:
+	if channel.has("or_below_hp_ratio") and float(owner.get("max_hp",0))>0:
+		if float(owner.hp)/float(owner.max_hp)<=float(channel.or_below_hp_ratio):return true
 	match str(channel.gate):
 		"no_parts": return not parts_alive(enemies)
 		"any_parts": return parts_alive(enemies)
@@ -95,7 +97,7 @@ static func advance(b: Dictionary,enemies: Variant,seconds: float,player: Vector
 	PoseMotion.advance(b,seconds)
 	var definition: Dictionary=Catalog.for_actor(b)
 	var channels: Array = Catalog.boss_definition(int(b.stage)).get("fire_channels",[])
-	var events: Array = AttackTimer.advance(b,channels,seconds,func(channel): return enabled(enemies,channel))
+	var events: Array = AttackTimer.advance(b,channels,seconds,func(channel): return enabled(enemies,channel,b))
 	for event in events: result.append_array(emit(b,event.name,player,float(event.at)))
 	var attack: Dictionary = definition.get("attack",{})
 	if attack.get("type")!="spiral":return result

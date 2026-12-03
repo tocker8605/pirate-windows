@@ -60,6 +60,17 @@ func _initialize() -> void:
 	Boss.advance(b,intact,3,player)
 	check(Boss.advance(b,parts([142,144]),0.799,player).filter(func(s):return s.kind==6).is_empty(),"destroyed pair starts fresh800ms timer without banking")
 	check(Boss.advance(b,parts([142,144]),0.001,player).filter(func(s):return s.kind==6).size()==30,"one destroyed pair enables only its own ring")
+	for hp in [1201,1200,1199]:
+		b=body();b.hp=hp
+		var ring_shots:Array=Boss.advance(b,intact,0.8,player).filter(func(s):return s.kind==6)
+		check(ring_shots.size()==(0 if hp>1200 else 60),"HP1200 inclusive enables both rings with every part intact")
+	b=body();Boss.advance(b,intact,3,player);b.hp=1200
+	check(Boss.advance(b,intact,0.799,player).filter(func(s):return s.kind==6).is_empty(),"HP override does not bank disabled ring time")
+	check(Boss.advance(b,intact,0.001,player).filter(func(s):return s.kind==6).size()==60,"HP override starts both independent800ms timers")
+	for invalid in [0,-1,1.1,"0.333",null]:
+		var doc:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(Catalog.PATH))
+		doc.entities["95"].fire_channels[1].or_below_hp_ratio=invalid
+		check(not Catalog.validate_document(doc).is_empty(),"HP alternative rejects invalid ratios")
 	var fine_rings: Array=[]
 	b=body()
 	for frame in range(480):fine_rings.append_array(Boss.advance(b,[],1.0/60,player).filter(func(s):return s.kind==6))
