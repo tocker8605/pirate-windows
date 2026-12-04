@@ -85,10 +85,10 @@ func run() -> void:
 	var emitted: int = 0
 	for particle in fx.particles:
 		if particle.smoke: emitted += 1
-	var pilot_smoke:Array=fx.particles.filter(func(p):return p.smoke and is_equal_approx(p.color.a,FX.PLAYER_SMOKE_OPACITY))
-	var enemy_smoke:Array=fx.particles.filter(func(p):return p.smoke and is_equal_approx(p.color.a,FX.ENEMY_SMOKE_OPACITY))
+	var pilot_smoke:Array=fx.particles.filter(func(p):return p.smoke and p.p.y>g.player.y)
+	var enemy_smoke:Array=fx.particles.filter(func(p):return p.smoke and p.p.y<g.player.y)
 	check(emitted==3 and pilot_smoke.size()==1 and enemy_smoke.size()==2,"pilot emits half the previous smoke while enemy emission count stays unchanged")
-	check(is_equal_approx(pilot_smoke[0].color.a,0.35) and is_equal_approx(enemy_smoke[0].color.a,0.45),"pilot and enemy damage smoke carry reduced configurable opacity")
+	check(is_equal_approx(pilot_smoke[0].color.a,0.5) and is_equal_approx(enemy_smoke[0].color.a,0.5),"pilot and enemy damage smoke both use50percent opacity")
 	g.audio.stop_all()
 	await create_timer(0.15).timeout
 	g.queue_free()
