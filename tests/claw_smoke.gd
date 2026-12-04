@@ -67,10 +67,14 @@ func run() -> void:
 	g.scroll_speed = (0/0.03)
 	g.frame += 1
 	fx.observe(g)
-	check(is_equal_approx(fx.particles[0].p.y,122),"zero scroll causes no artificial downward smoke motion")
+	check(is_equal_approx(fx.particles[0].p.y,123),"zero scroll retains minimum60px/s downward smoke motion")
+	g.scroll_speed = 10
+	g.frame += 1
+	fx.observe(g)
+	check(is_equal_approx(fx.particles[0].p.y,124),"slow scroll below minimum also moves smoke60px/s")
 	fx.emit_smoke(Vector2(120,150),12)
 	check(fx.particles[-1].color.r<0.1 and fx.particles[-1].v.y==0 and is_equal_approx(fx.particles[-1].life,0.84),"damage smoke is dark and longer-lived without baked vertical drift")
-	check(fx.smoke_puff.get_image().get_pixel(32,32).a>0.99,"new smoke texture has a dense opaque core")
+	check(fx.smoke_puff.get_image().get_pixel(32,32).a>0.99,"texture retains its soft shape while particle alpha controls opacity")
 	fx.reset()
 	g.render_hp = 25
 	g.death_remaining_seconds = 0
@@ -81,7 +85,10 @@ func run() -> void:
 	var emitted: int = 0
 	for particle in fx.particles:
 		if particle.smoke: emitted += 1
-	check(emitted>=4,"damaged pilot and enemy actually emit the dense smoke through the game observer")
+	var pilot_smoke:Array=fx.particles.filter(func(p):return p.smoke and is_equal_approx(p.color.a,FX.PLAYER_SMOKE_OPACITY))
+	var enemy_smoke:Array=fx.particles.filter(func(p):return p.smoke and is_equal_approx(p.color.a,FX.ENEMY_SMOKE_OPACITY))
+	check(emitted==3 and pilot_smoke.size()==1 and enemy_smoke.size()==2,"pilot emits half the previous smoke while enemy emission count stays unchanged")
+	check(is_equal_approx(pilot_smoke[0].color.a,0.35) and is_equal_approx(enemy_smoke[0].color.a,0.45),"pilot and enemy damage smoke carry reduced configurable opacity")
 	g.audio.stop_all()
 	await create_timer(0.15).timeout
 	g.queue_free()

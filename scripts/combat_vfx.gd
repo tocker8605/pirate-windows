@@ -18,6 +18,9 @@ const PROJECTILE_TRAIL_PERIOD: float = 0.12
 const PARTICLE_STREAK_SECONDS: float = 0.051
 const SMOKE_SIZE_SCALE: float = 0.8
 const SMOKE_SCROLL_FACTOR: float = 1.0
+const SMOKE_MIN_SPEED_Y: float = 60
+const PLAYER_SMOKE_OPACITY: float = 0.35
+const ENEMY_SMOKE_OPACITY: float = 0.45
 const SMOKE_COLOR = Color("101216")
 const CYAN = Color("61e7ff")
 const MINT = Color("91ffd3")
@@ -95,7 +98,7 @@ func observe(g: Node) -> void:
 	for part in particles:
 		part.previous_pos = part.p
 		part.age += g.delta_seconds
-		var flow := Vector2(0,g.scroll_speed*SMOKE_SCROLL_FACTOR) if part.smoke else Vector2.ZERO
+		var flow := Vector2(0,maxf(SMOKE_MIN_SPEED_Y,g.scroll_speed*SMOKE_SCROLL_FACTOR)) if part.smoke else Vector2.ZERO
 		part.p += (part.v+flow)*g.delta_seconds
 		part.v *= pow(0.96 if not part.smoke else 0.99,g.delta_seconds*33.333333333333336)
 	particles = particles.filter(func(p): return p.age<p.life)
@@ -153,7 +156,7 @@ func observe(g: Node) -> void:
 	if trail_clock>=0.06-0.00000003:
 		trail_clock = fposmod(trail_clock,0.06)
 		# Emit at the damaged hull; particle advection now creates the history trail.
-		if g.render_hp<40: emit_smoke(g.player+Pilot.visual_point(Vector2(25,40)),13)
+		if g.render_hp<40: emit_smoke(g.player+Pilot.visual_point(Vector2(25,40)),13,1,PLAYER_SMOKE_OPACITY)
 		for e in g.enemies:
 			emit_actor_smoke(e)
 		if not g.boss.is_empty(): emit_actor_smoke(g.boss)
@@ -185,9 +188,9 @@ func emit_actor_smoke(actor: Dictionary) -> void:
 	var settings: Dictionary = Catalog.smoke_settings(actor)
 	for offset in settings.ports: emit_smoke(Geometry.world_point(actor,offset),float(settings.size))
 
-func emit_smoke(pos: Vector2, size: float) -> void:
-	for i in range(2):
-		emit(pos+Vector2(rng.randf_range(-3,3),rng.randf_range(-2,2)),Vector2(rng.randf_range(-0.4,0.4),0),28,size*rng.randf_range(0.9,1.1),SMOKE_COLOR,true)
+func emit_smoke(pos: Vector2, size: float, count: int = 2, opacity: float = ENEMY_SMOKE_OPACITY) -> void:
+	for i in range(count):
+		emit(pos+Vector2(rng.randf_range(-3,3),rng.randf_range(-2,2)),Vector2(rng.randf_range(-0.4,0.4),0),28,size*rng.randf_range(0.9,1.1),Color(SMOKE_COLOR,opacity),true)
 
 static func player_color(weapon: int) -> Color:
 	return PLAYER_COLORS[clampi(weapon,1,3)-1]
@@ -210,7 +213,7 @@ func draw_particles(c: Node2D, fraction: float = 0, layer: int = ParticleLayers.
 			var t: float = part.age/part.life
 			var p: Vector2 = part.get("previous_pos",part.p).lerp(part.p,fraction)
 			var radius: float = part.size*SMOKE_SIZE_SCALE*(1+t*1.1)
-			c.draw_texture_rect(smoke_puff,Rect2(p-Vector2.ONE*radius,Vector2.ONE*radius*2),false,Color(part.color,pow(1-t,0.7)*0.92))
+			c.draw_texture_rect(smoke_puff,Rect2(p-Vector2.ONE*radius,Vector2.ONE*radius*2),false,Color(part.color,part.color.a*pow(1-t,0.7)*0.92))
 	if layer==ParticleLayers.Layer.SMOKE:return
 	# Keep all textured glows together, then all line geometry together. Alternating
 	# a glow texture with a line per particle broke the CanvasItem batching each time.
