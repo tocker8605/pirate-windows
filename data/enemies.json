@@ -2717,7 +2717,7 @@
       "fire_channels": [
         {
           "name": "rotating_cross",
-          "interval_seconds": 0.36,
+          "interval_seconds": 0.3,
           "gate": "orb_y_stationary",
           "projectile_kind": 3,
           "count": 4,
@@ -2725,7 +2725,7 @@
           "rotation_step_degrees": 10,
           "rotation_direction": 1,
           "initial_degrees": 90,
-          "speed": 260,
+          "speed": 230,
           "volley": {
             "type": "rotating",
             "ports": [
@@ -2734,7 +2734,8 @@
                 25
               ]
             ]
-          }
+          },
+          "lower_interval_seconds": 0.2
         }
       ],
       "name": "boss3_orb_a",
@@ -2821,7 +2822,7 @@
       "fire_channels": [
         {
           "name": "rotating_cross",
-          "interval_seconds": 0.36,
+          "interval_seconds": 0.3,
           "gate": "orb_y_stationary",
           "projectile_kind": 3,
           "count": 4,
@@ -2829,7 +2830,7 @@
           "rotation_step_degrees": 10,
           "rotation_direction": -1,
           "initial_degrees": 90,
-          "speed": 260,
+          "speed": 230,
           "volley": {
             "type": "rotating",
             "ports": [
@@ -2838,7 +2839,8 @@
                 25
               ]
             ]
-          }
+          },
+          "lower_interval_seconds": 0.2
         }
       ],
       "name": "boss3_orb_b",

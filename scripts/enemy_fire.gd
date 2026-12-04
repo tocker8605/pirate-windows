@@ -56,12 +56,17 @@ static func advance(e: Dictionary, seconds: float, player: Vector2 = Vector2.ZER
 	if e.hp>0 and Ground.active(e):Ground.begin_step(e,seconds,boss)
 	return advance_prepared(e,seconds,player,boss)
 
+static func channel_interval(e: Dictionary,channel: Dictionary) -> float:
+	if e.get("orb_lowered",false) and e.get("orb_y_stationary",false):
+		return float(channel.get("lower_interval_seconds",channel.interval_seconds))
+	return float(channel.interval_seconds)
+
 ## Schedule attacks from the frame snapshot; does not advance motion or hatch/rotation state.
 static func advance_prepared(e: Dictionary,seconds: float,player: Vector2,boss: Dictionary) -> Array:
 	var result: Array=[]
 	if e.hp<=0:return result
 	var channels: Array = Catalog.definition(int(e.kind)).get("fire_channels",[])
-	var events: Array = AttackTimer.advance(e,channels,seconds,func(channel): return enabled(e,channel,boss))
+	var events: Array = AttackTimer.advance(e,channels,seconds,func(channel): return enabled(e,channel,boss),func(channel): return channel_interval(e,channel))
 	for event in events: result.append_array(emit(e,player,event.name,boss,event.at))
 	result.append_array(_advance_special(e,seconds,player))
 	return result

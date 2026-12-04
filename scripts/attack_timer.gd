@@ -1,7 +1,7 @@
 extends RefCounted
 ## Independent seconds per owner and named attack. Windows describe intentional rests.
 const EPSILON: float = 0.0000001
-static func advance(owner: Dictionary, channels: Array, seconds: float, enabled: Callable) -> Array:
+static func advance(owner: Dictionary, channels: Array, seconds: float, enabled: Callable, interval_for: Callable = Callable()) -> Array:
 	var events: Array = []
 	if seconds<=0 or channels.is_empty(): return events
 	var age: float = float(owner.get("fire_age",0.0))
@@ -12,7 +12,7 @@ static func advance(owner: Dictionary, channels: Array, seconds: float, enabled:
 		if not enabled.call(channel):
 			timers[key] = 0.0
 			continue
-		var interval: float = channel.interval_seconds
+		var interval: float = interval_for.call(channel) if interval_for.is_valid() else channel.interval_seconds
 		var elapsed: float = float(timers.get(key,0.0))
 		for segment in segments(channel,age,seconds):
 			if not segment.enabled:
