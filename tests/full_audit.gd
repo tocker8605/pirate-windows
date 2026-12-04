@@ -42,7 +42,7 @@ func run() -> void:
 	check(not Combat.shot_hits_boss(Vector2(110,110),boss) and Combat.shot_hits_boss(Vector2(111,110),boss),"boss original asymmetric left point boundary")
 	check(not Combat.shot_hits_boss(Vector2(260,110),boss) and Combat.shot_hits_boss(Vector2(259,110),boss),"boss original asymmetric right point boundary")
 	for pair in [[1,15],[21,35],[41,55],[131,15]]:
-		check(not Combat.beam_hits(Vector2(100,300),enemy(pair[0],Vector2(100+pair[1],100))) and Combat.beam_hits(Vector2(100,300),enemy(pair[0],Vector2(99+pair[1],100))),"kind %d beam_remaining_seconds uses original top-left X threshold"%pair[0])
+		check(not Combat.beam_hits(Vector2(100,300),enemy(pair[0],Vector2(100+pair[1],100))) and Combat.beam_hits(Vector2(100,300),enemy(pair[0],Vector2(99+pair[1],100))),"kind %d beam_remaining_ticks uses original top-left X threshold"%pair[0])
 	check(not Combat.beam_hits(Vector2(100,300),enemy(201)),"beam cannot destroy an unopened carrier")
 	check(not Combat.hurts_player(Vector2(100,100),Vector2(121,118)) and Combat.hurts_player(Vector2(100,100),Vector2(125,118)),"player damage is confined to the cockpit circle with strict edges")
 	check(not Combat.collects_item(Vector2(100,100),Vector2(95,120)) and Combat.collects_item(Vector2(100,100),Vector2(96,120)),"pickup rectangle has strict pixel edges")
@@ -83,7 +83,7 @@ func run() -> void:
 	game.energy = 7.1
 	game.clock.recovery = 0
 	game._tick(Vector2.ZERO,false,true,false,0.03)
-	check(is_equal_approx(game.beam_render_seconds,0.45) and game.energy<0,"original X threshold is energy>7, not energy>=8")
+	check(is_equal_approx(game.beam_render_seconds,0.5) and game.energy<0,"original X threshold is energy>7, not energy>=8")
 	game.start_game()
 	game.delta_seconds = 0.03
 	game.events = [{"at":0.9,"action":"banner","name":"warning"}]
@@ -120,7 +120,7 @@ func run() -> void:
 	check(game.state=="dying" and is_equal_approx(game.death_remaining_seconds,7.17),"death enters original 240-tick sequence")
 	var position: Vector2 = game.player
 	game._tick(Vector2.ONE,true,true,true,0.03)
-	check(game.player==position and game.beam_remaining_seconds==0,"exploding player cannot move/fire/use beam")
+	check(game.player==position and game.beam_remaining_ticks==0,"exploding player cannot move/fire/use beam")
 	for i in range(238): game._tick(Vector2.ZERO,false,false,false,0.03)
 	check(game.state=="ranking_entry" and game.last_score==1234 and game.score==0,"death preserves last-run score and opens name entry")
 	game.start_game()

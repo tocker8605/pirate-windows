@@ -59,11 +59,11 @@ func run() -> void:
 	for i in range(18): g._update_boss()
 	check(g.boss.pos.distance_to(Vector2(210,70))<0.001,"boss velocity converts proportionally")
 	reset()
-	g.beam_remaining_seconds = 0.45
-	ticks(26)
-	check(g.beam_remaining_seconds>0,"beam_remaining_seconds remains active before original450ms duration")
+	g.beam_remaining_ticks = 30
+	ticks(29)
+	check(g.beam_remaining_ticks==1,"beam remains active through29 native ticks")
 	ticks(1)
-	check(g.beam_remaining_seconds<3e-08,"beam_remaining_seconds completes at27 native ticks450ms")
+	check(g.beam_remaining_ticks==0,"beam completes at30 native ticks500ms")
 	reset()
 	g.shield_remaining_seconds = 6.0
 	g.shield_center = Vector2(100,400)

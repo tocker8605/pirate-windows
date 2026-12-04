@@ -56,7 +56,7 @@ func run() -> void:
 	g.boss = Catalog.create(91,Vector2(200,100))
 	g.boss.hp = 1
 	g.player = Vector2(200,300)
-	g.beam_remaining_seconds = 0.03
+	g.beam_remaining_ticks = 1
 	g._apply_beam()
 	check(g.boss.hp<=0 and g.score==9000 and g.boss_defeated,"beam lethal hit also rewards immediately with difficulty scaling")
 	var parts_by_stage: Dictionary = {1:[101,102],2:[111,112,113],3:[121,122,123,124],4:[131,132,133]}

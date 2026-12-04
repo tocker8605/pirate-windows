@@ -38,10 +38,20 @@ func run() -> void:
 		if is_boss:g.boss=actor;g.enemies.clear()
 		else:g.boss={};g.enemies.replace_all([actor])
 		var hp: float=actor.hp
-		g.beam_remaining_seconds=1;g.laser_contacts.clear();g._apply_beam()
+		g.beam_remaining_ticks=1;g.laser_contacts.clear();g._apply_beam()
 		check(actor.hp==hp and g.laser_contacts.is_empty(),"actual damage and sparks skip out-of-range entity%d"%kind)
 		actor.pos.y=-110 if is_boss else -90
-		g.beam_remaining_seconds=1;g._apply_beam()
+		g.beam_remaining_ticks=1;g._apply_beam()
 		check(actor.hp<hp and g.laser_contacts.size()==1 and g.laser_contacts[0].y==-50,"actual damage and sparks begin at inclusive boundary for entity%d"%kind)
+	g.boss=Catalog.create(91,Vector2(200,100));g.boss.hp=100
+	var target:Dictionary=Catalog.create(1,Vector2(175,100));target.hp=100
+	g.enemies.replace_all([target]);g.player=Vector2(175,300)
+	g.beam_remaining_ticks=30;g.delta_seconds=1.0/60
+	for tick in range(30):
+		g._apply_beam()
+		check(target.hp==100-2*(tick+1) and g.boss.hp==100-(tick+1),"each laser tick deals exactly2HP to enemies and1HP to boss")
+	check(g.beam_remaining_ticks==0 and target.hp==40 and g.boss.hp==70,"30ticks deal60HP and30HP with no fractional remainder")
+	g._apply_beam()
+	check(target.hp==40 and g.boss.hp==70,"expired beam cannot deal an extra tick of damage")
 	print("RESULT: %d checks, %d failures"%[checks,failures])
 	g.audio.stop_all();g.queue_free();await process_frame;await create_timer(0.2).timeout;quit(0 if failures==0 else 1)

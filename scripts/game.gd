@@ -94,7 +94,7 @@ var accumulator: float = 0
 var animation: int = 0
 var invulnerability_seconds: float = 0
 var fire_cooldown_seconds: float = 0
-var beam_remaining_seconds: float = 0
+var beam_remaining_ticks: int = 0
 var shield_remaining_seconds: float = 0
 var shield_center: Vector2 = Vector2.ZERO
 var beam_render_seconds: float = 0
@@ -273,9 +273,9 @@ func _tick(direction: Vector2, firing: bool, use_laser: bool, use_shield: bool, 
 		_fire()
 		if fire_cooldown_seconds<=before: break
 	if fire_cooldown_seconds>0: fire_cooldown_seconds -= seconds
-	if use_laser and alive and beam_remaining_seconds<=0.000001 and energy>7:
+	if use_laser and alive and beam_remaining_ticks<=0 and energy>7:
 		energy -= 8
-		beam_remaining_seconds += 0.45
+		beam_remaining_ticks = Effects.BEAM_TICKS
 		_sound("pil")
 	if use_shield and alive and shield_remaining_seconds<=0.000001 and energy>39:
 		energy -= 40
@@ -323,7 +323,7 @@ func _tick(direction: Vector2, firing: bool, use_laser: bool, use_shield: bool, 
 			view.renewal.forget(e.entity_id)
 			enemies.remove(e.entity_id)
 	_advance_shots()
-	beam_render_seconds = beam_remaining_seconds
+	beam_render_seconds = beam_remaining_ticks*Clock.FIXED_STEP_SECONDS
 	shield_render_seconds = shield_remaining_seconds
 	laser_contacts.clear()
 	shield_contacts.clear()

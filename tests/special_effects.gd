@@ -32,7 +32,7 @@ func run() -> void:
 	game.start_game()
 	game.delta_seconds = 0.03
 	game._tick(Vector2.ZERO,false,true,true,0.03)
-	check(is_equal_approx(game.beam_render_seconds,0.45) and is_equal_approx(game.beam_remaining_seconds,0.42),"first beam_remaining_seconds sprite preserved before lifetime decrement")
+	check(is_equal_approx(game.beam_render_seconds,0.5) and game.beam_remaining_ticks==29,"first beam_remaining_ticks sprite preserved before lifetime decrement")
 	check(game.shield_render_seconds==6.0 and is_equal_approx(game.shield_remaining_seconds,5.97),"first shield_remaining_seconds sprite preserved before lifetime decrement")
 	var center: Vector2 = game.player+Vector2(25,25)
 	check(game.shield_center==center-Vector2(0,1),"shield_remaining_seconds immediately drifts up one original pixel")
@@ -47,9 +47,9 @@ func run() -> void:
 	game.delta_seconds = 0.03
 	game.enemies.replace_all([{"kind":1,"pos":Vector2(170,120),"velocity":Vector2.ZERO,"pattern":1011,"hp":100.0}])
 	game._tick(Vector2.ZERO,false,true,false,0.03)
-	check(game.laser_contacts==[Vector2(game.player.x+25,game.enemies.at(0).pos.y+40)] and game.enemies.at(0).hp==96,"beam contact follows the centred player's beam column")
-	for i in range(14): game._tick(Vector2.ZERO,false,false,false,0.03)
-	check(game.beam_remaining_seconds==0 and is_equal_approx(game.beam_render_seconds,0.03),"last beam sprite is visible on final active tick")
+	check(game.laser_contacts==[Vector2(game.player.x+25,game.enemies.at(0).pos.y+40)] and game.enemies.at(0).hp==98,"beam contact follows the centred player's beam column")
+	for i in range(29): game._tick(Vector2.ZERO,false,false,false,0.03)
+	check(game.beam_remaining_ticks==0 and is_equal_approx(game.beam_render_seconds,1.0/60),"last beam sprite is visible on final active tick")
 	game._tick(Vector2.ZERO,false,false,false,0.03)
 	check(game.beam_render_seconds==0 and game.laser_contacts.is_empty(),"beam contacts clear after expiry")
 	game.shield_remaining_seconds = 0.06

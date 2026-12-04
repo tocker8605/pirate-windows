@@ -80,7 +80,7 @@ func advance_loading(g: Node, seconds: float) -> void:
 	g._load_stage(loading_target,loading_preserve)
 func player_died(g: Node) -> void:
 	_enter(g,DYING)
-	g.beam_remaining_seconds = 0
+	g.beam_remaining_ticks = 0
 	g.beam_render_seconds = 0
 	if g.music_track!="boss01": g._stop_music()
 func boss_died(g: Node) -> void:

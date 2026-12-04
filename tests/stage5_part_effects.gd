@@ -40,12 +40,12 @@ func run() -> void:
 			var painted_frame: Transform2D=Geometry.sprite_transform(actor,d,native)
 			check(Shapes.point_hits(point+Vector2.UP*0.01,painted_bounds,painted_frame) and not Shapes.point_hits(point+Vector2.DOWN*0.01,painted_bounds,painted_frame),"particle starts on nearest painted edge without gameplay collision padding")
 			check(Combat.beam_contact(origin+Vector2(300,0),actor)==null,"missed beam has no phantom contact")
-			g.enemies.replace_all([actor]);g.beam_remaining_seconds=1;g.delta_seconds=1.0/60
+			g.enemies.replace_all([actor]);g.beam_remaining_ticks=1;g.delta_seconds=1.0/60
 			g.player=origin-PilotShots.beam_origin(Vector2.ZERO);g.laser_contacts.clear()
 			var hp: float=actor.hp
 			Actions.apply_beam(g)
 			check(g.laser_contacts.size()==1 and g.laser_contacts[0].distance_to(point)<0.0001,"live beam particles use painted intersection in world coordinates")
-			check(is_equal_approx(actor.hp,hp-133.33333333333334/60),"contact correction preserves laser damage")
+			check(is_equal_approx(actor.hp,hp-2),"contact correction uses integer2HP laser damage")
 			var expected: Vector2=Geometry.local_frame(actor)*Geometry.image_point(d,Vector2.ZERO,Vector2(0.5,0.5),native)
 			check(Rules.destruction_center(actor).distance_to(expected)<0.001,"part destruction centre matches mirrored rotated sprite centre")
 			g.explosions.clear();g.laser_contacts.clear();g.enemies.clear()

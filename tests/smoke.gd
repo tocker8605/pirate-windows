@@ -57,7 +57,7 @@ func run() -> void:
 	game._tick(Vector2.ZERO,true,false,false,0.03)
 	check(game.stats.shots == 1 and game.energy == 100, "firing preserves energy")
 	game._tick(Vector2.ZERO,false,true,false,0.03)
-	check(game.beam_remaining_seconds > 0, "beam activates")
+	check(game.beam_remaining_ticks > 0, "beam activates")
 	game.energy = 100
 	game._tick(Vector2.ZERO,false,false,true,0.03)
 	check(game.shield_remaining_seconds > 0, "shield_remaining_seconds activates")

@@ -40,7 +40,7 @@ func run() -> void:
 	g.energy = 100
 	g.clock.recovery = 0
 	g._tick(Vector2.ZERO,true,true,false)
-	check(g.energy==92 and g.beam_remaining_seconds>0,"X still costs8 while Z held")
+	check(g.energy==92 and g.beam_remaining_ticks>0,"X still costs8 while Z held")
 	g._tick(Vector2.ZERO,true,false,true)
 	check(g.energy==52 and g.shield_remaining_seconds>0,"C still costs40 while Z held")
 	g._load_stage(1)

@@ -1,5 +1,8 @@
 class_name PirateSpecialEffects
 extends RefCounted
+const BEAM_TICKS: int=30
+const BEAM_DAMAGE: int=2
+const BEAM_BOSS_DAMAGE: int=1
 ## Original picpil / picshi / piclaz frame layout and timing.
 static func beam_frame(ticks: int) -> int:
 	if ticks<=0: return -1

@@ -31,7 +31,7 @@ static func load_stage(g: Node, number: int, preserve_run: bool = false) -> void
 	g.invulnerability_render_seconds = 0
 	g.render_hp = g.hp
 	g.shot_visuals.clear()
-	g.beam_remaining_seconds = 0
+	g.beam_remaining_ticks = 0
 	g.shield_remaining_seconds = 0
 	g.beam_render_seconds = 0
 	g.shield_render_seconds = 0

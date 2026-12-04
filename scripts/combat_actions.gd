@@ -9,18 +9,18 @@ const Combat = preload("res://scripts/combat.gd")
 const ENEMY_BULLET_X_LIMITS := Vector2(-20,420)
 const ENEMY_BULLET_Y_LIMITS := Vector2(-20,500)
 static func apply_beam(g: Node) -> void:
-	if g.beam_remaining_seconds<=0.000001: return
+	if g.beam_remaining_ticks<=0: return
 	var origin: Vector2=ProjectileGeometry.beam_origin(g.player)
 	for e in g.enemies:
 		var contact: Variant=Combat.beam_contact(origin,e)
 		if contact!=null:
-			e.hp -= 133.33333333333334*g.delta_seconds
+			e.hp -= Effects.BEAM_DAMAGE
 			g.laser_contacts.append(contact)
 	var body_contact: Variant=Combat.beam_contact(origin,g.boss)
 	if body_contact!=null:
-		g._damage_boss(66.66666666666667*g.delta_seconds)
+		g._damage_boss(Effects.BEAM_BOSS_DAMAGE)
 		g.laser_contacts.append(body_contact)
-	g.beam_remaining_seconds = maxf(0,g.beam_remaining_seconds-g.delta_seconds)
+	g.beam_remaining_ticks = maxi(0,g.beam_remaining_ticks-1)
 
 static func resolve_shots(g: Node) -> void:
 	for shot in g.shots:
