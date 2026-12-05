@@ -29,13 +29,11 @@ func trajectory_paths(weapon: int, power: int = 7) -> Array:
 		for shot in Weapons.volley(Vector2.ZERO,weapon,power,DemoRandom.new()):
 			var points := PackedVector2Array([shot.pos+Vector2(15,12)])
 			for i in range(TRACE_TICKS):
-				Weapons.advance(shot,demo_player(weapon,i),Clock.FIXED_STEP_SECONDS)
+				Weapons.advance(shot,Vector2.ZERO,Clock.FIXED_STEP_SECONDS)
 				points.append(shot.pos+Vector2(15,12))
 			result.append({"kind":int(shot.kind),"points":points})
 		path_cache[key] = result
 	return path_cache[key]
-static func demo_player(weapon: int, tick: int) -> Vector2:
-	return Vector2(30*sin(tick*Clock.FIXED_STEP_SECONDS*3),0) if weapon==3 else Vector2.ZERO
 static func displayed_age(elapsed_seconds: float) -> int:
 	var cycle_seconds: float = TRACE_TICKS*Clock.FIXED_STEP_SECONDS+TRACE_PAUSE_SECONDS
 	var cycle_time: float = fposmod(maxf(0,elapsed_seconds),cycle_seconds)
@@ -57,7 +55,7 @@ func _draw_paths(c: Node2D, weapon: int, power: int, origin: Vector2, scale: Vec
 		var arrow_size: float = 2.3 if small else 3.5
 		for sign_x in [-1,1]: c.draw_line(points[-1],points[-1]-direction*arrow_size+side*arrow_size*0.6*sign_x,Color(color,0.85),0.8,true)
 
-		var visual: Dictionary = Weapons.visual({"pos":path.points[age]-Vector2(15,12)},demo_player(weapon,age))
+		var visual: Dictionary = Weapons.visual({"pos":path.points[age]-Vector2(15,12)},Vector2.ZERO)
 		var texture: Texture2D = art.frame_texture(weapon,visual)
 		var size: Vector2 = PlayerShotArt.CELL*(0.3 if small else 0.6)
 		c.draw_texture_rect(texture,Rect2(points[age]-size/2,size),false)
@@ -72,12 +70,11 @@ func draw_large(c: Node2D, _original: RefCounted, rect: Rect2, weapon: int, elap
 	var power: int = displayed_power(elapsed_seconds)
 	c.draw_rect(rect,Color(0.012,0.027,0.045,0.94))
 	c.draw_rect(rect,Color(color,0.5),false,1)
-	c.draw_string(font,rect.position+Vector2(12,20),"TYPE %d / %s"%[weapon,["","SPREAD","STRAIGHT","FOLLOW"][weapon]],HORIZONTAL_ALIGNMENT_LEFT,-1,13,color)
-	var description: String = ("WIDE PARALLEL" if power==4 else "OUTWARD SPREAD") if weapon==1 else ("PARALLEL LANES" if weapon==2 else "FOLLOW X / SPEED UP")
+	c.draw_string(font,rect.position+Vector2(12,20),"TYPE %d / %s"%[weapon,["","SPREAD","STRAIGHT","CROSS"][weapon]],HORIZONTAL_ALIGNMENT_LEFT,-1,13,color)
+	var description: String = ("WIDE PARALLEL" if power==4 else "OUTWARD SPREAD") if weapon==1 else ("PARALLEL LANES" if weapon==2 else "SPREAD / CROSS / SPEED UP")
 	c.draw_string(font,rect.position+Vector2(12,36),"POWER %d / %s"%[power,description],HORIZONTAL_ALIGNMENT_LEFT,-1,9,Color("a9bdcf"))
 	var pilot: Vector2 = rect.position+Vector2(rect.size.x/2-25,rect.size.y-50)
 	_draw_paths(c,weapon,power,rect.position+Vector2(rect.size.x/2,rect.size.y-47),Vector2(1.7,0.245),elapsed_seconds,false)
-	pilot.x += demo_player(weapon,displayed_age(elapsed_seconds)).x*1.7
 	pilot_art.draw(c,pilot)
 	c.draw_string(font,rect.position+Vector2(9,rect.size.y-8),"DOTS = TIME",HORIZONTAL_ALIGNMENT_LEFT,-1,8,Color("9db0c3"))
 	c.draw_string(font,rect.position+Vector2(rect.size.x-58,rect.size.y-8),"P4 / P7",HORIZONTAL_ALIGNMENT_LEFT,-1,8,Color(color,0.8))

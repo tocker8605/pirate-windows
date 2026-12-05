@@ -1,5 +1,6 @@
 extends SceneTree
 const Game = preload("res://scripts/game.gd")
+const Catalog = preload("res://scripts/enemy_catalog.gd")
 var checks: int = 0
 var failures: int = 0
 func check(ok: bool, text: String) -> void:
@@ -31,7 +32,7 @@ func run() -> void:
 	check(g.bullets.size()==1004,"an incomplete per-actor interval does not allocate a dummy projectile")
 	for i in range(20): g._drop_item({"pos":Vector2(120,120),"kind":1})
 	check(g.items.size()==20 and g.bullets.size()==1004,"items are independent and neither replace nor block enemy bullets")
-	g._enemy_fire(enemy(1),0.36)
+	g._enemy_fire(enemy(1),float(Catalog.definition(1).fire_channels[0].interval_seconds))
 	check(g.bullets.size()==1005,"items cannot suppress authored enemy fire")
 	g.start_game()
 	g.delta_seconds = 0.03

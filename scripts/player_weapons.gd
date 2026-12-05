@@ -23,12 +23,10 @@ static func _load_settings() -> Dictionary:
 static func volley_count(power: int) -> int: return mini(4,(power+1)/2)
 static func active_limit() -> int: return int(_settings.max_active_shots)
 const Rng = preload("res://scripts/random.gd")
-const TYPE3_FOLLOW_SECONDS: float = 0.3
-const TYPE3_TARGET_X: float = MUZZLE_CENTRE_X
-const TYPE3_START_SPACING: float = 4.0
-const TYPE3_MAX_SPACING: float = 12.0
-const TYPE3_SPREAD_DISTANCE: float = 180.0
+const TYPE3_SPREAD_DISTANCE: float = 75.0
+const TYPE3_RETURN_DISTANCE: float = 250.0
 const TYPE3_LANE_JITTER: float = 2.0
+const TYPE3_PEAKS: Array = [[0],[-20,20],[-25,0,25],[-30,-10,10,30]]
 ## Position is the original cwx/cwy anchor, NOT the visible sprite centre.
 static func volley(player: Vector2, weapon: int, power: int, random_source: Variant = null) -> Array:
 	var random: Variant = Rng if random_source==null else random_source
@@ -44,7 +42,7 @@ static func volley(player: Vector2, weapon: int, power: int, random_source: Vari
 			_add(plan,player,MUZZLE_CENTRE_X+6,3,1)
 			_add(plan,player,MUZZLE_CENTRE_X-6,3,1)
 		else:
-			for i in range(2): _guided(plan,player,i,2,random.between(0,8),8,0)
+			for i in range(2): _fan_shot(plan,player,i,2,random.between(0,8),8,0)
 	elif power <= 6:
 		if weapon == 1:
 			_add(plan,player,-5,5,2)
@@ -53,7 +51,7 @@ static func volley(player: Vector2, weapon: int, power: int, random_source: Vari
 			_add(plan,player,0,2,1)
 			_add(plan,player,20,2,1)
 		else:
-			for i in range(3): _guided(plan,player,i,3,random.between(0,12),12,-random.between(0,1))
+			for i in range(3): _fan_shot(plan,player,i,3,random.between(0,12),12,-random.between(0,1))
 		if weapon < 3: _add(plan,player,10,0,1)
 	else:
 		if weapon == 1:
@@ -67,14 +65,14 @@ static func volley(player: Vector2, weapon: int, power: int, random_source: Vari
 			_add(plan,player,15,2,1)
 			_add(plan,player,25,5,1)
 		else:
-			for i in range(4): _guided(plan,player,i,4,random.between(0,16),16,-random.between(0,2))
+			for i in range(4): _fan_shot(plan,player,i,4,random.between(0,16),16,-random.between(0,2))
 	if weapon==3 and power>=3: _prepare_fan(plan,player)
 	return plan
 
-static func _guided(plan: Array, player: Vector2, index: int, count: int, roll: int, maximum: int, y: float) -> void:
-	# Keep the original random calls; combine X jitter after constructing the volley.
-	_add(plan,player,TYPE3_TARGET_X+(index-(count-1)*0.5)*TYPE3_START_SPACING,y,4)
-	plan[-1].fan_lane = index-(count-1)*0.5
+static func _fan_shot(plan: Array, player: Vector2, index: int, count: int, roll: int, maximum: int, y: float) -> void:
+	# Preserve launch randomness; lateral flight is anchored to the shot, never the pilot.
+	_add(plan,player,MUZZLE_CENTRE_X,y,4)
+	plan[-1].fan_peak = float(TYPE3_PEAKS[count-1][index])
 	plan[-1].fan_sample = (float(roll)/maximum*2-1)*TYPE3_LANE_JITTER
 static func _prepare_fan(plan: Array, player: Vector2) -> void:
 	var jitter: float = 0
@@ -82,13 +80,14 @@ static func _prepare_fan(plan: Array, player: Vector2) -> void:
 	jitter /= plan.size()
 	for shot in plan:
 		shot.fan_jitter = jitter
-		shot.guide_x = player.x+TYPE3_TARGET_X+jitter
-		shot.guide_y = player.y
-		shot.pos.x = shot.guide_x+shot.fan_lane*TYPE3_START_SPACING
+		shot.pos.x = player.x+MUZZLE_CENTRE_X+jitter
 		shot.launch_pos = shot.pos
 		shot.erase("fan_sample")
-static func type3_spacing(distance: float) -> float:
-	return lerpf(TYPE3_START_SPACING,TYPE3_MAX_SPACING,smoothstep(0,TYPE3_SPREAD_DISTANCE,maxf(0,distance)))
+## Piecewise straight paths retain the inward slope after passing the launch X at250px.
+static func type3_offset(distance: float, peak: float) -> float:
+	var travel: float = maxf(0,distance)
+	if travel<=TYPE3_SPREAD_DISTANCE:return peak*travel/TYPE3_SPREAD_DISTANCE
+	return peak*(TYPE3_RETURN_DISTANCE-travel)/(TYPE3_RETURN_DISTANCE-TYPE3_SPREAD_DISTANCE)
 static func _type3_y(y: float, player_y: float, seconds: float) -> float:
 	var dy: float = absf(player_y+20-y)
 	return y-(dy*4.16666666666667+166.66666666666669 if dy<120 else 666.6666666666667)*seconds
@@ -106,15 +105,9 @@ static func advance(shot: Dictionary, player: Vector2, seconds: float = 1.0/60.0
 		2: p += Vector2(-33.333333333333336,-566.6666666666667)*seconds
 		3: p += Vector2(33.333333333333336,-566.6666666666667)*seconds
 		4:
-			var alpha: float = 1-exp(-seconds/TYPE3_FOLLOW_SECONDS)
-			if shot.has("fan_lane"):
-				# Identical guide motion per volley keeps exact spacing despite small Y jitter.
-				shot.guide_x = lerpf(float(shot.guide_x),player.x+TYPE3_TARGET_X+float(shot.fan_jitter),alpha)
-				shot.guide_y = _type3_y(float(shot.guide_y),player.y,seconds)
-				p.x = float(shot.guide_x)+float(shot.fan_lane)*type3_spacing(absf(player.y-float(shot.guide_y)))
-			else:
-				p.x = lerpf(p.x,player.x+TYPE3_TARGET_X,alpha)
+			var launch: Vector2 = shot.get("launch_pos",p)
 			p.y = _type3_y(p.y,player.y,seconds)
+			p.x = launch.x+type3_offset(launch.y-p.y,float(shot.get("fan_peak",0)))
 	shot.pos = p
 
 static func vb_integer(value: float) -> int:

@@ -237,7 +237,7 @@ func _draw_bullet(b: Dictionary) -> void:
 
 func _draw_shot(shot: Dictionary) -> void:
 	var pos: Vector2 = g.presentation.position(shot)
-	if shot.get("visual",{}).get("phase","")=="launch": pos += g.presentation.player(g)-g.player
+	if shot.kind!=4 and shot.get("visual",{}).get("phase","")=="launch": pos += g.presentation.player(g)-g.player
 	vfx.draw_shot(self,shot,g.presentation.player(g),g.run_settings.weapon,pos,g.renewed_art)
 
 func _draw_hud() -> void:
