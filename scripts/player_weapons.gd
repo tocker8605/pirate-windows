@@ -23,7 +23,7 @@ static func _load_settings() -> Dictionary:
 static func volley_count(power: int) -> int: return mini(4,(power+1)/2)
 static func active_limit() -> int: return int(_settings.max_active_shots)
 const Rng = preload("res://scripts/random.gd")
-const TYPE3_SPREAD_DISTANCE: float = 75.0
+const TYPE3_SPREAD_DISTANCE: float = 50.0
 const TYPE3_RETURN_DISTANCE: float = 250.0
 const TYPE3_LANE_JITTER: float = 2.0
 const TYPE3_PEAKS: Array = [[0],[-20,20],[-25,0,25],[-30,-10,10,30]]

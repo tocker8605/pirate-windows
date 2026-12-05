@@ -29,12 +29,12 @@ func _initialize() -> void:
 			var peak: float=peaks[power-1][i]
 			var launch: Vector2=shot.launch_pos
 			check(float(shot.get("fan_peak",0))==peak,"power-specific maximum spread matches authored offsets")
-			for distance in [0.0,75.0,250.0,425.0]:
+			for distance in [0.0,50.0,250.0,450.0]:
 				var probe:Dictionary=shot.duplicate(true)
 				probe.pos.y=launch.y-distance
 				Weapons.advance(probe,Vector2(-900,400),0)
-				var expected:float=0 if distance==0 or distance==250 else peak if distance==75 else -peak
-				check(is_equal_approx(probe.pos.x,launch.x+expected),"launch75px peak250px return and outgoing slope match exact waypoints")
+				var expected:float=0 if distance==0 or distance==250 else peak if distance==50 else -peak
+				check(is_equal_approx(probe.pos.x,launch.x+expected),"launch50px peak250px return and outgoing slope match exact waypoints")
 			var left:Dictionary=shot.duplicate(true)
 			var right:Dictionary=shot.duplicate(true)
 			var random_before:int=Rng.state
@@ -48,7 +48,7 @@ func _initialize() -> void:
 			Weapons.advance(beyond,player,0)
 			var before:Vector2=beyond.pos
 			Weapons.advance(beyond,player,units)
-			check(is_equal_approx(beyond.pos.x-before.x,(before.y-beyond.pos.y)*-peak/175),"outgoing slope continues without turning at250px")
+			check(is_equal_approx(beyond.pos.x-before.x,(before.y-beyond.pos.y)*-peak/200),"outgoing slope continues without turning at250px")
 	for power in range(1,8):
 		var new_rng=Preview.DemoRandom.new()
 		var original_rng=Preview.DemoRandom.new()
