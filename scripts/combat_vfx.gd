@@ -12,6 +12,7 @@ const Supply = preload("res://scripts/supply_visual.gd")
 const Rules = preload("res://scripts/enemy_rules.gd")
 const Weapons = preload("res://scripts/player_weapons.gd")
 const Pilot = preload("res://scripts/pilot_geometry.gd")
+const PilotArt=preload("res://scripts/pilot_art.gd")
 const LIMIT: int = 1500
 const PROJECTILE_TRAIL_PERIOD: float = 0.12
 const MISSILE_TRAIL_PERIOD: float = 0.06
@@ -165,7 +166,8 @@ func observe(g: Node) -> void:
 			emit_actor_smoke(e)
 		if not g.boss.is_empty(): emit_actor_smoke(g.boss)
 		if g.death_remaining_seconds==0:
-			for x in [17,33]: emit(g.player+Pilot.visual_point(Vector2(x,43)),Vector2(0,2.5),6,2.8,CYAN)
+			var ports:PackedVector2Array=PilotArt.engine_ports(g.player_bank) if g.renewed_art else PackedVector2Array([Pilot.visual_point(Vector2(17,43)),Pilot.visual_point(Vector2(33,43))])
+			for port in ports: emit(g.player+port,Vector2(0,2.5),6,2.8,CYAN)
 
 func _enemy_particle(pos: Vector2,velocity: Vector2,life: float,size: float,color: Color,effect: String,smoke: bool = false) -> void:
 	var before: int=particles.size()

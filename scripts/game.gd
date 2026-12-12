@@ -129,7 +129,7 @@ var stats: Dictionary = {"spawned":0,"killed":0,"shots":0,"hits":0,"boss_spawned
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	get_tree().auto_accept_quit = false
-	Engine.max_fps = 60
+	Engine.max_fps = 0
 	view = Renderer.new()
 	view.g = self
 	add_child(view)

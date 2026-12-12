@@ -9,7 +9,7 @@ const Fire=preload("res://scripts/enemy_fire.gd")
 const Game=preload("res://scripts/game.gd")
 class SmokeRecorder extends "res://scripts/combat_vfx.gd":
 	var sources: Array=[]
-	func emit_smoke(pos: Vector2,_size: float) -> void:sources.append(pos)
+	func emit_smoke(pos: Vector2,_size: float,_count: int = 2,_opacity: float = 0.5) -> void:sources.append(pos)
 var checks: int=0
 var failures: int=0
 func check(ok: bool,message: String) -> void:

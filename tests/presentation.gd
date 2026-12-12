@@ -1,6 +1,7 @@
 extends SceneTree
 const Game = preload("res://scripts/game.gd")
 const Clock = preload("res://scripts/timing.gd")
+const PilotArt=preload("res://scripts/pilot_art.gd")
 const Boss = preload("res://scripts/boss.gd")
 var checks: int = 0
 var failures: int = 0
@@ -46,7 +47,8 @@ func run() -> void:
 	p.reset(g)
 	check(p.alpha==1 and p.sample_frame==-1 and p.player(g)==g.player,"stage reset clears stale presentation")
 	check(is_equal_approx(Clock.FIXED_STEP_SECONDS,1.0/60.0),"default simulation runs one tick per16.667ms")
-	check(Engine.max_fps==60,"render frame cap is60")
+	check(ProjectSettings.get_setting("display/window/vsync/vsync_mode")==DisplayServer.VSYNC_ENABLED,"VSync is enabled")
+	check(Engine.max_fps==0,"VSync controls render pacing without a software60FPS cap")
 	var pilot = g.view.pilot
 	check(pilot.frames.size()==2 and pilot.texture(0)==pilot.frames[0] and pilot.texture(1)==pilot.frames[1] and pilot.texture(2)==pilot.frames[1],"hero neutral/left/right frames use observed bank direction")
 	check(pilot.frames[0].region.size==pilot.frames[1].region.size,"hero frames retain shared crop size and scale")
@@ -68,6 +70,20 @@ func run() -> void:
 		var left_texture: Texture2D=g.view.renewal.enemy_texture(pair[0])
 		var right_texture: Texture2D=g.view.renewal.enemy_texture(pair[1])
 		check(left_texture.resource_path!=right_texture.resource_path and left_texture.get_image().get_data()==right_texture.get_image().get_data() and Boss.part_side(pair[0])==-1 and Boss.part_side(pair[1])==1,"paired parts have independent files with matching artwork and opposite handedness")
+	var neutral_ports:PackedVector2Array=PilotArt.engine_ports(0)
+	check(neutral_ports.size()==2 and neutral_ports[1].x-neutral_ports[0].x<7,"engine gap matches the narrow painted nozzles")
+	var left_ports:PackedVector2Array=PilotArt.engine_ports(1)
+	var right_ports:PackedVector2Array=PilotArt.engine_ports(2)
+	for i in range(2):
+		check(is_equal_approx(left_ports[i].x+right_ports[i].x,50) and left_ports[i].y==right_ports[i].y,"banked engine anchors mirror around cockpit with their artwork")
+	g.enemies.clear();g.boss={};g.shots.clear();g.bullets.clear();g.explosions.clear()
+	g.enemy_shot_events.clear();g.laser_contacts.clear();g.shield_contacts.clear()
+	g.render_hp=100;g.death_remaining_seconds=0;g.delta_seconds=0.06
+	for bank in range(3):
+		g.view.vfx.reset();g.player_bank=bank;g.frame+=1;g.view.vfx.observe(g)
+		var engines:Array=g.view.vfx.particles
+		var ports:PackedVector2Array=PilotArt.engine_ports(bank)
+		check(engines.size()==2 and engines[0].p.is_equal_approx(g.player+ports[0]) and engines[1].p.is_equal_approx(g.player+ports[1]),"live engine emissions use painted nozzle anchors for each bank")
 	print("RESULT: %d checks, %d failures"%[checks,failures])
 	g.audio.stop_all()
 	await create_timer(0.15).timeout

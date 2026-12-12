@@ -31,7 +31,6 @@ func check(ok: bool, message: String) -> void:
 		push_error("FAIL: "+message)
 func _initialize() -> void: call_deferred("run")
 func run() -> void:
-	Engine.max_fps = 60
 	var pods = Pods.new()
 	root.add_child(pods)
 	await RenderingServer.frame_post_draw
@@ -82,8 +81,10 @@ func run() -> void:
 	var drawn: float = (Engine.get_frames_drawn()-frames)/elapsed
 	var tick_rate: float = (g.frame-ticks)/elapsed
 	print("MEASURED: %.3f seconds; %.2f process FPS; %.2f drawn FPS; %.2f gameplay ticks/s"%[elapsed,fps,drawn,tick_rate])
-	check(fps>=54 and fps<=62,"actual process rate is approximately60FPS")
-	check(drawn>=54 and drawn<=62,"actual rendered rate is approximately60FPS")
+	var refresh:float=DisplayServer.screen_get_refresh_rate()
+	if refresh<=0:refresh=60
+	check(fps>=refresh*0.75 and fps<=refresh*1.15,"actual process follows monitor refresh")
+	check(drawn>=refresh*0.75 and drawn<=refresh*1.15,"rendered rate follows monitor refresh independently from60Hz gameplay")
 	check(absf(tick_rate-60.0)<1.1,"gameplay updates at60ticks/s")
 	driver.set_process(false)
 	await RenderingServer.frame_post_draw
