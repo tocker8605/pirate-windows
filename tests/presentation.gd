@@ -47,8 +47,8 @@ func run() -> void:
 	p.reset(g)
 	check(p.alpha==1 and p.sample_frame==-1 and p.player(g)==g.player,"stage reset clears stale presentation")
 	check(is_equal_approx(Clock.FIXED_STEP_SECONDS,1.0/60.0),"default simulation runs one tick per16.667ms")
-	check(ProjectSettings.get_setting("display/window/vsync/vsync_mode")==DisplayServer.VSYNC_ENABLED,"VSync is enabled")
-	check(Engine.max_fps==0,"VSync controls render pacing without a software60FPS cap")
+	check(ProjectSettings.get_setting("display/window/vsync/vsync_mode")==DisplayServer.VSYNC_DISABLED,"VSync is disabled")
+	check(Engine.max_fps==60,"render pacing retains the original software60FPS cap")
 	var pilot = g.view.pilot
 	check(pilot.frames.size()==2 and pilot.texture(0)==pilot.frames[0] and pilot.texture(1)==pilot.frames[1] and pilot.texture(2)==pilot.frames[1],"hero neutral/left/right frames use observed bank direction")
 	check(pilot.frames[0].region.size==pilot.frames[1].region.size,"hero frames retain shared crop size and scale")
