@@ -1683,7 +1683,7 @@
         },
         {
           "name": "left_enrage",
-          "interval_seconds": 0.21,
+          "interval_seconds": 0.3,
           "gate": "parts_missing",
           "volley": {
             "type": "oscillating",
@@ -1697,18 +1697,18 @@
                 46
               ]
             ],
-            "speed": 320,
+            "speed": 300,
             "projectile_kind": 6,
             "period_seconds": 6,
             "initial_phase_degrees": 180,
             "aim_relative": true,
             "sweep_degrees": [
               [
-                -10,
+                -20,
                 10
               ],
               [
-                -7,
+                -17,
                 13
               ]
             ]
@@ -1720,7 +1720,7 @@
         },
         {
           "name": "right_enrage",
-          "interval_seconds": 0.21,
+          "interval_seconds": 0.3,
           "gate": "parts_missing",
           "volley": {
             "type": "oscillating",
@@ -1734,18 +1734,18 @@
                 46
               ]
             ],
-            "speed": 320,
+            "speed": 300,
             "projectile_kind": 6,
             "period_seconds": 6,
             "initial_phase_degrees": 180,
             "aim_relative": true,
             "sweep_degrees": [
               [
-                10,
+                20,
                 -10
               ],
               [
-                7,
+                17,
                 -13
               ]
             ]
