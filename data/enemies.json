@@ -3729,7 +3729,7 @@
               ]
             ],
             "projectile_kind": 3,
-            "speed": 250,
+            "speed": 240,
             "angles_degrees": [
               -6,
               -3,
@@ -3738,7 +3738,8 @@
               6
             ],
             "aim_from_muzzle": true
-          }
+          },
+          "continuous_without_part": 145
         },
         {
           "name": "left_hinge_ring",
@@ -4480,8 +4481,12 @@
           "hp_ratio": 0.3333333333333333
         },
         "rotation": {
-          "initial_degrees": 270,
-          "period_seconds": 6
+          "initial_degrees": 90,
+          "period_seconds": 6,
+          "sweep_degrees": [
+            -75,
+            75
+          ]
         },
         "parallel": true
       },

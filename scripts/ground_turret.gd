@@ -20,9 +20,9 @@ static func initialize(actor: Dictionary, scenery_distance: float, start_exposed
 	var settings: Dictionary=Catalog.for_actor(actor).ground_turret
 	if settings.has("rotation"):
 		actor.ground_rotation_age=0.0
-		actor.ground_angle=deg_to_rad(settings.rotation.initial_degrees)-PI/2
 		var boss_x: float=boss.get("pos",Vector2(200,0)).x if Catalog.for_actor(actor).role=="part" else 200.0
 		actor.ground_rotation_direction=1 if actor.pos.x+Geometry.vector(settings.center).x<boss_x else -1
+		actor.ground_angle=rotation_angle(actor,0)
 static func prepare(actor: Dictionary,boss: Dictionary) -> void:
 	var hatch: Dictionary=Catalog.for_actor(actor).ground_turret.get("boss_hatch",{})
 	actor.hatch_enabled=hatch.is_empty() or (not boss.is_empty() and int(Catalog.for_actor(boss).id)==int(hatch.boss_id) and boss.hp>0 and float(boss.hp)<=float(boss.max_hp)*float(hatch.hp_ratio)+0.0000001)
@@ -34,7 +34,12 @@ static func begin_step(actor: Dictionary,seconds: float,boss: Dictionary) -> voi
 	advance_rotation(actor,seconds)
 static func rotation_angle(actor: Dictionary,age: float) -> float:
 	var rotation: Dictionary=Catalog.for_actor(actor).ground_turret.rotation
-	return deg_to_rad(rotation.initial_degrees)-PI/2+TAU*age/float(rotation.period_seconds)*float(actor.get("ground_rotation_direction",1))
+	var phase: float=TAU*age/float(rotation.period_seconds)
+	var direction: float=float(actor.get("ground_rotation_direction",1))
+	if rotation.has("sweep_degrees"):
+		var sweep: Array=rotation.sweep_degrees
+		return deg_to_rad(rotation.initial_degrees)-PI/2+deg_to_rad(lerpf(float(sweep[0]),float(sweep[1]),(1-cos(phase))/2))*direction
+	return deg_to_rad(rotation.initial_degrees)-PI/2+phase*direction
 static func advance_rotation(actor: Dictionary,seconds: float) -> void:
 	var settings: Dictionary=Catalog.for_actor(actor).ground_turret
 	if not settings.has("rotation"):return

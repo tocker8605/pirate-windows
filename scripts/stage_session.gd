@@ -35,6 +35,7 @@ static func load_stage(g: Node, number: int, preserve_run: bool = false) -> void
 	g.shield_remaining_seconds = 0
 	g.beam_render_seconds = 0
 	g.shield_render_seconds = 0
+	g.enemy_shot_events.clear()
 	g.laser_contacts.clear()
 	g.shield_contacts.clear()
 	g.scenery_distance = 0.0

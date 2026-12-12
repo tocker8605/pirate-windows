@@ -112,6 +112,7 @@ var banner_remaining_seconds: float = 0
 var enemies = Entities.new()
 var shots = Entities.new()
 var bullets = Entities.new()
+var enemy_shot_events: Array = []
 var items = Entities.new()
 var explosions: Array = []
 var ground_wrecks: Array = []

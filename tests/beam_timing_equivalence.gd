@@ -34,7 +34,7 @@ func _initialize() -> void:
 			if tick%30==0:
 				rows.append([scenario,tick,"rng",str(fx.rng.state),str(Rng.state)])
 				for p in fx.particles:rows.append([scenario,tick,"particle",p.p.x,p.p.y,p.v.x,p.v.y,p.age,p.life,p.size,p.color.to_html(),p.enemy_beam_stage,p.get("enemy_beam_core",false)])
-	for kind in [145,146]:
+	for kind in [146]:
 		for side in [-1,1]:
 			var boss: Dictionary=Catalog.create(95,Vector2(200,70));boss.hp=1000
 			var turret: Dictionary=Catalog.create(kind,Vector2(175+side*60,215))
@@ -53,6 +53,8 @@ func _initialize() -> void:
 		var file=FileAccess.open(PATH,FileAccess.WRITE);file.store_string(JSON.stringify(rows))
 		print("Captured %d records before clock/profile refactoring"%rows.size());quit();return
 	var expected: Array=JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	# The intentionally changed145 sweep has dedicated endpoint and firing-time tests.
+	expected=expected.filter(func(row):return row[0]!=145)
 	var failures: int=0 if expected.size()==rows.size() else 1
 	for i in range(mini(rows.size(),expected.size())):
 		var same: bool=rows[i].size()==expected[i].size()

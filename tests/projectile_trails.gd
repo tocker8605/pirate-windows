@@ -1,60 +1,57 @@
 extends SceneTree
-const Game = preload("res://scripts/game.gd")
-const Catalog = preload("res://scripts/enemy_catalog.gd")
-const Rng = preload("res://scripts/random.gd")
-var checks := 0
-var failures := 0
-func check(ok: bool, message: String) -> void:
-	checks += 1
-	if ok: print("PASS: "+message)
-	else:
-		failures += 1
-		push_error("FAIL: "+message)
-func _initialize() -> void: call_deferred("run")
-func run() -> void:
-	var g = Game.new()
-	g.automatic = false
-	g.mute = true
-	root.add_child(g)
-	await process_frame
-	g.set_process(false)
-	g._load_stage(4)
-	g.delta_seconds = 0.03
-	g.events = []
-	g.enemies.clear()
-	g.death_remaining_seconds = 0.03
-	g.scroll_speed = (0/0.03)
-	g.boss = Catalog.create(94,Vector2(200,30))
-	g.boss.hp = 300
-	g.bullets.clear()
-	g._bullet(Vector2(50,100),(Vector2(0,-2))/0.03,8)
-	g._bullet(Vector2(150,100),(Vector2.DOWN)/0.03,1)
-	g.shots.replace_all([{"pos":Vector2(250,100),"kind":1,"impact_remaining_seconds":-1,"alive":true}])
-	g.delta_seconds = 0.03
-	var fx = g.view.vfx
-	fx.reset()
-	var gameplay_rng: int = Rng.state
-	for frame in range(1,9):
-		g.frame = frame
+const Game=preload("res://scripts/game.gd")
+const Catalog=preload("res://scripts/enemy_catalog.gd")
+const Rng=preload("res://scripts/random.gd")
+var checks:int=0
+var failures:int=0
+func check(ok:bool,message:String)->void:
+	checks+=1
+	if not ok:failures+=1;push_error("FAIL: "+message)
+func _initialize()->void:call_deferred("run")
+func run()->void:
+	var g=Game.new();g.automatic=false;g.mute=true
+	root.add_child(g);await process_frame;g.set_process(false)
+	g._load_stage(4);g.events=[];g.enemies.clear();g.boss={}
+	g.death_remaining_seconds=0.03;g.render_hp=100;g.scroll_speed=0
+	g.delta_seconds=1.0/60
+	var fx=g.view.vfx;fx.reset()
+	var gameplay_rng:int=Rng.state
+	for kind in range(1,9):g._bullet(Vector2(kind*40,100),Vector2(0,200),kind)
+	check(g.enemy_shot_events.size()==8,"every projectile records one launch event")
+	# A projectile may move or be removed before the presentation snapshot.
+	for bullet in g.bullets:bullet.pos.y+=20
+	g.bullets.clear();g.frame+=1;fx.observe(g)
+	var muzzle:Array=fx.particles.filter(func(p):return p.get("enemy_projectile_effect","")=="muzzle")
+	check(muzzle.size()==24 and g.enemy_shot_events.is_empty(),"all launches emit once even if bullets were immediately removed")
+	for kind in range(1,9):
+		check(muzzle.filter(func(p):return p.p==Vector2(kind*40,100)).size()==3,"launch particles use original emission point for every bullet kind")
+	var snapshot:String=var_to_str(fx.particles);fx.observe(g)
+	check(var_to_str(fx.particles)==snapshot,"same-frame observation cannot replay a launch")
+	for kind in [1,3,4,5,6,7,8]:g._bullet(Vector2(kind*40,100),Vector2(0,200),kind)
+	g.frame+=1;fx.observe(g)
+	for i in range(30):
+		g.frame+=1
+		for bullet in g.bullets:bullet.pos.y+=2
 		fx.observe(g)
-	var flame := 0
-	var regular := 0
-	var player := 0
-	var smoke := 0
-	for p in fx.particles:
-		if p.smoke: smoke += 1
-		elif p.p.x<100: flame += 1
-		elif p.p.x<200: regular += 1
-		else: player += 1
-	check(flame==2,"fireball emits two embers over eight authored units instead of twelve")
-	check(regular==2 and player==2,"enemy tails retain reduced cadence and type1 emits one small particle behind its single beam")
-	check(smoke==24,"damaged boss retains six smoke particles every two authored units")
-	check(Rng.state==gameplay_rng,"reduced visual tails do not consume gameplay RNG")
+	check(fx.particles.is_empty(),"normal plasma streak and fireball projectiles produce no in-flight particles")
+	g.bullets.clear();fx.reset();g.delta_seconds=0.06
+	g._bullet(Vector2(100,100),Vector2(0,200),2)
+	g.frame+=1;fx.observe(g)
+	var smoke:Array=fx.particles.filter(func(p):return p.get("enemy_projectile_effect","")=="missile_smoke")
+	check(smoke.size()==2 and smoke.all(func(p):return p.smoke and is_equal_approx(p.color.a,0.5) and p.size>=2.5 and is_equal_approx(p.life,0.3)),"missile emits two larger translucent smoke puffs per60ms")
+	check(fx.particles.filter(func(p):return p.get("enemy_projectile_effect","")=="missile_flame").size()==1,"missile keeps a compact propulsion spark")
+	for i in range(3):g.frame+=1;fx.observe(g)
+	check(fx.particles.filter(func(p):return p.get("enemy_projectile_effect","")=="missile_smoke").size()==8,"missile tail is denser than the old single120ms glow")
+	g.bullets.clear();g.frame+=1;fx.observe(g)
+	check(fx.particles.all(func(p):return p.age>0),"removed missiles stop emitting while existing smoke fades")
+	check(Rng.state==gameplay_rng,"launch effects and missile smoke never consume gameplay RNG")
+	fx.reset();g.delta_seconds=0.03
+	g.boss=Catalog.create(94,Vector2(200,30));g.boss.hp=300
+	for i in range(8):g.frame+=1;fx.observe(g)
+	check(fx.particles.filter(func(p):return p.smoke).size()==24,"damaged hull smoke cadence is unchanged")
+	g._bullet(Vector2(50,100),Vector2.DOWN,1);g._load_stage(1)
+	check(g.enemy_shot_events.is_empty(),"stage changes clear queued launch events")
 	fx.reset()
-	check(fx.projectile_trail_clock==0 and fx.trail_clock==0,"stage/reset clears independent projectile and smoke clocks")
-	print("RESULT: %d checks, %d failures"%[checks,failures])
-	g.audio.stop_all()
-	g.queue_free()
-	await process_frame
-	await create_timer(0.2).timeout
-	quit(0 if failures==0 else 1)
+	check(fx.projectile_trail_clock==0 and fx.missile_trail_clock==0 and fx.trail_clock==0,"reset clears independent particle clocks")
+	g.audio.stop_all();g.queue_free();await process_frame;await create_timer(0.2).timeout
+	print("RESULT: %d checks, %d failures"%[checks,failures]);quit(0 if failures==0 else 1)

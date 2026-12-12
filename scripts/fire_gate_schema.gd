@@ -8,6 +8,13 @@ static func validate(channel: Dictionary,role: String,entities: Dictionary,prefi
 	if channel.get("gate","") not in gates:
 		errors.append(prefix+"fire gate is unsupported for role "+role)
 		return
+	if channel.has("continuous_without_part"):
+		var id: Variant=channel.continuous_without_part
+		if role!="boss" or not channel.has("window_seconds") or not Check.number(id) or float(id)!=int(id):
+			errors.append(prefix+"invalid continuous fire part reference")
+		else:
+			var part: Variant=entities.get(str(int(id)),{})
+			if not part is Dictionary or part.get("role")!="part":errors.append(prefix+"continuous fire must reference a part")
 	if channel.has("or_below_hp_ratio"):
 		var threshold: Variant=channel.or_below_hp_ratio
 		if role!="boss" or channel.gate!="parts_missing" or not Check.number(threshold) or float(threshold)<=0 or float(threshold)>1:errors.append(prefix+"invalid part gate HP alternative")

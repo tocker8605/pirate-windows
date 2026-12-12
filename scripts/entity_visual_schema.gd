@@ -83,5 +83,8 @@ static func validate(d: Dictionary,prefix: String,errors: PackedStringArray) -> 
 			var rotation: Variant=ground.rotation
 			if not rotation is Dictionary:errors.append(prefix+"invalid turret rotation")
 			else:
-				Check.unknown_fields(rotation,["initial_degrees","period_seconds"],prefix+"rotation.",errors)
+				Check.unknown_fields(rotation,["initial_degrees","period_seconds","sweep_degrees"],prefix+"rotation.",errors)
+				if rotation.has("sweep_degrees"):
+					if not Check.vector(rotation.sweep_degrees,2):errors.append(prefix+"invalid turret sweep range")
+					elif float(rotation.sweep_degrees[0])>=float(rotation.sweep_degrees[1]):errors.append(prefix+"invalid turret sweep endpoints")
 				if not Check.number(rotation.get("initial_degrees")) or not Check.number(rotation.get("period_seconds")) or float(rotation.period_seconds)<=0:errors.append(prefix+"invalid turret rotation angle")

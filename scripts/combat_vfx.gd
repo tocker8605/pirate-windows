@@ -14,6 +14,8 @@ const Weapons = preload("res://scripts/player_weapons.gd")
 const Pilot = preload("res://scripts/pilot_geometry.gd")
 const LIMIT: int = 1500
 const PROJECTILE_TRAIL_PERIOD: float = 0.12
+const MISSILE_TRAIL_PERIOD: float = 0.06
+const MISSILE_SMOKE_COLOR = Color(0.55,0.59,0.65,0.5)
 # Tail displacement is velocity(px/s) times exposure(s), independent of FPS.
 const PARTICLE_STREAK_SECONDS: float = 0.051
 const SMOKE_SIZE_SCALE: float = 0.8
@@ -41,6 +43,7 @@ var last_stage: int = -1
 var last_hit: float = 0
 var trail_clock: float = 0
 var projectile_trail_clock: float = 0
+var missile_trail_clock: float = 0
 var beam_muzzle=BeamMuzzle.new()
 var smoke_puff: Texture2D
 var fire_puff: Texture2D
@@ -76,6 +79,7 @@ func reset() -> void:
 	last_hit = 0
 	trail_clock = 0
 	projectile_trail_clock = 0
+	missile_trail_clock = 0
 	beam_muzzle.reset()
 
 func emit(p: Vector2, v: Vector2, life: float, size: float, color: Color, smoke: bool = false) -> void:
@@ -89,6 +93,7 @@ func burst(p: Vector2, count: int, color: Color, force: float = 4.0) -> void:
 
 func observe(g: Node) -> void:
 	if g.state in ["menu","loading"]:
+		g.enemy_shot_events.clear()
 		reset()
 		return
 	if last_stage!=g.stage or g.frame<last_frame: reset()
@@ -102,6 +107,8 @@ func observe(g: Node) -> void:
 		part.p += (part.v+flow)*g.delta_seconds
 		part.v *= pow(0.96 if not part.smoke else 0.99,g.delta_seconds*33.333333333333336)
 	particles = particles.filter(func(p): return p.age<p.life)
+	for event in g.enemy_shot_events: enemy_muzzle(event.pos,int(event.kind))
+	g.enemy_shot_events.clear()
 	emit_enemy_beam_sources(g.enemy_beams,g.delta_seconds)
 	blasts = blasts.filter(func(b): return g.explosions.has(b.source))
 	for blast in g.explosions:
@@ -135,19 +142,16 @@ func observe(g: Node) -> void:
 			burst(Rules.cargo_position(e),24,Supply.cargo_color(Rules.cargo_item(e)),2.8)
 	for p in g.shield_contacts: burst(p,9,CYAN,2.8)
 	for p in g.laser_contacts: burst(p,3,MINT,3)
-	# Projectile tails have their own reduced cadence. Damage smoke and engines
-	# keep the original60ms emission rhythm independently.
+	# Only missiles retain in-flight enemy projectile particles.
+	missile_trail_clock += g.delta_seconds
+	if missile_trail_clock>=MISSILE_TRAIL_PERIOD-0.00000003:
+		missile_trail_clock = fposmod(missile_trail_clock,MISSILE_TRAIL_PERIOD)
+		for b in g.bullets:
+			if int(b.kind)==2: missile_tail(b)
+	# Player projectile trails keep their independent cadence.
 	projectile_trail_clock += g.delta_seconds
 	if projectile_trail_clock>=PROJECTILE_TRAIL_PERIOD-0.00000003:
 		projectile_trail_clock = fposmod(projectile_trail_clock,PROJECTILE_TRAIL_PERIOD)
-		for b in g.bullets:
-			var direction: Vector2 = b.velocity.normalized()
-			var kind: int = int(b.kind)
-			if kind==8:
-				# One ember instead of two flame particles PLUS the generic third trail.
-				emit(b.pos-direction*4,-direction*0.6+direction.orthogonal()*rng.randf_range(-0.5,0.5),12,2.7,HOT)
-			else:
-				emit(b.get("render_pos",b.pos)-direction*5,-direction*0.7,9,2.5 if kind==2 else 1.4,enemy_color(kind))
 		for shot in g.shots:
 			if float(shot.get("impact_remaining_seconds",-1))>=0: continue
 			for x in PlayerStyle.PORTS[clampi(g.run_settings.weapon,1,3)-1]:
@@ -162,6 +166,22 @@ func observe(g: Node) -> void:
 		if not g.boss.is_empty(): emit_actor_smoke(g.boss)
 		if g.death_remaining_seconds==0:
 			for x in [17,33]: emit(g.player+Pilot.visual_point(Vector2(x,43)),Vector2(0,2.5),6,2.8,CYAN)
+
+func _enemy_particle(pos: Vector2,velocity: Vector2,life: float,size: float,color: Color,effect: String,smoke: bool = false) -> void:
+	var before: int=particles.size()
+	emit(pos,velocity,life,size,color,smoke)
+	if particles.size()>before:particles[-1].enemy_projectile_effect=effect
+func enemy_muzzle(pos: Vector2,kind: int) -> void:
+	for i in range(3):
+		var velocity: Vector2=Vector2.from_angle(rng.randf()*TAU)*rng.randf_range(0.4,1.1)
+		_enemy_particle(pos,velocity,5,1.3,enemy_color(kind),"muzzle")
+func missile_tail(bullet: Dictionary) -> void:
+	var direction: Vector2=bullet.velocity.normalized()
+	var tail: Vector2=bullet.get("render_pos",bullet.pos)-direction*5
+	for i in range(2):
+		var offset: Vector2=direction.orthogonal()*rng.randf_range(-1.5,1.5)
+		_enemy_particle(tail+offset,-direction*rng.randf_range(0.6,1.1),10,rng.randf_range(2.5,3.5),MISSILE_SMOKE_COLOR,"missile_smoke",true)
+	_enemy_particle(tail,-direction*0.8,5,1.6,HOT,"missile_flame")
 
 func player_sparks(pos: Vector2, weapon: int, impact: bool) -> void:
 	var count: int = 13 if impact else 4

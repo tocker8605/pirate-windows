@@ -8,6 +8,7 @@ static func write(g: Node, projectile: Dictionary) -> void:
 	if projectile.has("formation"):bullet.formation=projectile.formation.duplicate()
 	bullet.alive=true
 	g.bullets.append(bullet)
+	g.enemy_shot_events.append({"pos":bullet.pos,"kind":int(bullet.kind)})
 static func group(g: Node, projectiles: Array) -> void:
 	for projectile in projectiles: write(g,projectile)
 static func single(g: Node, pos: Vector2, velocity: Vector2, kind: int) -> void:

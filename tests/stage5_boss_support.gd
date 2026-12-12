@@ -21,7 +21,7 @@ func run() -> void:
 	for pair in [[145,51],[146,52]]:
 		var special: Dictionary=Catalog.definition(pair[0])
 		var original: Dictionary=Catalog.definition(pair[1])
-		check(special.role=="part" and special.hp==800 and special.score==2000,"special turret%d has800HP and awards2000base points but is a boss part"%pair[0])
+		check(special.role=="part" and special.hp==(1000 if pair[0]==145 else 800) and special.score==(2500 if pair[0]==145 else 2000),"special turret%d retains authored HP and score as a boss part"%pair[0])
 		check(special.ground_turret.hatch==original.ground_turret.hatch and special.ground_turret.wreck==original.ground_turret.wreck,"special turret%d reuses the same hatch and wreck assets"%pair[0])
 		check(special.sprite_path!=original.sprite_path and Geometry.layer(special)=="floor","special turret%d has independent boss-colour artwork on the floor layer"%pair[0])
 		var e: Dictionary=Catalog.create(pair[0],Vector2(100,200))

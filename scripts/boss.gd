@@ -90,6 +90,16 @@ static func emit(b: Dictionary, attack: String, player: Vector2 = Vector2.ZERO, 
 	var definition: Dictionary=Catalog.for_actor(b)
 	return Volleys.emit(b,player,Catalog.fire_channel(int(definition.id),attack),{},fired_at,definition.get("attack",{}))
 
+## Drop only the rest window when every instance of the referenced part is gone.
+static func channels_for_parts(channels: Array,enemies: Variant) -> Array:
+	var result: Array=[]
+	for channel in channels:
+		if channel.has("continuous_without_part") and not has_part(enemies,int(channel.continuous_without_part)):
+			channel=channel.duplicate()
+			channel.erase("window_seconds")
+		result.append(channel)
+	return result
+
 # Common channels can coexist with legacy spiral channels during incremental migration.
 static func advance(b: Dictionary,enemies: Variant,seconds: float,player: Vector2 = Vector2.ZERO) -> Array:
 	var result: Array = []
@@ -97,7 +107,7 @@ static func advance(b: Dictionary,enemies: Variant,seconds: float,player: Vector
 	PoseMotion.advance(b,seconds)
 	var definition: Dictionary=Catalog.for_actor(b)
 	var channels: Array = Catalog.boss_definition(int(b.stage)).get("fire_channels",[])
-	var events: Array = AttackTimer.advance(b,channels,seconds,func(channel): return enabled(enemies,channel,b))
+	var events: Array = AttackTimer.advance(b,channels_for_parts(channels,enemies),seconds,func(channel): return enabled(enemies,channel,b))
 	for event in events: result.append_array(emit(b,event.name,player,float(event.at)))
 	var attack: Dictionary = definition.get("attack",{})
 	if attack.get("type")!="spiral":return result

@@ -24,9 +24,9 @@ func _initialize() -> void:
 		var fan: Array=Boss.emit(b,"chest_fan",target)
 		check(fan.size()==5,"chest fan contains five shots")
 		for i in range(5):
-			check(fan[i].pos.is_equal_approx(origin) and fan[i].kind==3 and is_equal_approx(fan[i].velocity.length(),250.0),"existing long streak originates in chest at250px/s")
+			check(fan[i].pos.is_equal_approx(origin) and fan[i].kind==3 and is_equal_approx(fan[i].velocity.length(),240.0),"existing long streak originates in chest at240px/s")
 			check(absf(angle_difference((target+Pilot.COCKPIT-origin).angle(),fan[i].velocity.angle())-deg_to_rad(-6+i*3))<0.0001,"fan aims from muzzle to cockpit with three-degree spacing")
-	var intact: Array=parts([141,142,143,144,145,146])
+	var intact: Array=parts([141,142,143,144,145,145,146])
 	check(Boss.advance(body(),intact,0.399,player).is_empty(),"chest waits first400ms interval")
 	b=body()
 	var fine: Array=[]
@@ -36,6 +36,24 @@ func _initialize() -> void:
 	b=body()
 	Boss.advance(b,intact,2,player)
 	check(Boss.advance(b,intact,3,player).is_empty(),"chest remains silent during cooldown")
+	var surviving_parts:Array=parts([141,142,143,144,146])
+	for remaining in [1,2]:
+		var with_turrets:Array=surviving_parts.duplicate()
+		for i in range(remaining):with_turrets.append(Catalog.create(145,Vector2.ZERO))
+		check(Boss.advance(body(),with_turrets,5,player).filter(func(s):return s.kind==3).size()==20,"either surviving autocannon preserves five-second burst window")
+	var dead:Dictionary=Catalog.create(145,Vector2.ZERO);dead.hp=0
+	surviving_parts.append(dead)
+	check(Boss.advance(body(),surviving_parts,10,player).filter(func(s):return s.kind==3).size()==125,"both autocannons gone enables continuous400ms volleys regardless of other parts")
+	b=body();Boss.advance(b,intact,2,player)
+	check(Boss.advance(b,surviving_parts,0.399,player).filter(func(s):return s.kind==3).is_empty(),"destroying final autocannon during rest does not bank shots")
+	check(Boss.advance(b,surviving_parts,0.001,player).filter(func(s):return s.kind==3).size()==5,"continuous mode starts after next complete400ms interval")
+	var native_fan:Array=[];b=body()
+	for i in range(600):native_fan.append_array(Boss.advance(b,surviving_parts,1.0/60,player).filter(func(s):return s.kind==3))
+	check(native_fan==Boss.advance(body(),surviving_parts,10,player).filter(func(s):return s.kind==3),"continuous fan cadence matches native and coarse updates")
+	for invalid in [999,95,"145",null]:
+		var doc:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(Catalog.PATH))
+		doc.entities["95"].fire_channels[0].continuous_without_part=invalid
+		check(not Catalog.validate_document(doc).is_empty(),"continuous mode requires a valid part reference")
 	for side in range(2):
 		var name: String="left_hinge_ring" if side==0 else "right_hinge_ring"
 		var sign: int=-1 if side==0 else 1
