@@ -1,4 +1,5 @@
 extends SceneTree
+const Catalog=preload("res://scripts/enemy_catalog.gd")
 const Game = preload("res://scripts/game.gd")
 const Art = preload("res://scripts/renewed_art.gd")
 const Fire = preload("res://tests/fixtures/fire_probe.gd")
@@ -16,6 +17,26 @@ func check(ok: bool, message: String) -> void:
 		push_error("FAIL: "+message)
 func _initialize() -> void: call_deferred("run")
 func run() -> void:
+	var document: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(Catalog.PATH))
+	var invalid: Dictionary=document.duplicate(true)
+	invalid.entities["1"].damage_smoke.below_hp=2
+	check(not Catalog.validate_document(invalid).is_empty(),"obsolete fixedHP smoke field is rejected")
+	invalid=document.duplicate(true)
+	invalid.entities["1"].damage_smoke.erase("below_ratio")
+	check(not Catalog.validate_document(invalid).is_empty(),"damage smoke requires a relative threshold")
+	for kind in Catalog.ids():
+		var definition: Dictionary=Catalog.definition(kind)
+		if definition.role=="supply":continue
+		var actor: Dictionary=Catalog.create(kind,Vector2.ZERO)
+		check(is_equal_approx(Catalog.smoke_threshold(actor),float(actor.max_hp)*0.4),"entity%d smoke uses40percent of maximumHP"%kind)
+		actor.hp=float(actor.max_hp)*0.4
+		check(not Catalog.smoking(actor),"entity%d does not smoke at exactly40percent"%kind)
+		actor.hp-=minf(1,actor.hp/2)
+		check(Catalog.smoking(actor),"entity%d smokes below40percent"%kind)
+		actor.hp=0
+		check(not Catalog.smoking(actor),"entity%d stops damage smoke when dead"%kind)
+		var overridden: Dictionary=Catalog.create(kind,Vector2.ZERO,0,{"hp":float(definition.hp)*2})
+		check(is_equal_approx(Catalog.smoke_threshold(overridden),float(overridden.max_hp)*0.4),"entity%d smoke follows overridden maximumHP"%kind)
 	var art = Art.new()
 	check(art.enemy_texture(1).resource_path.ends_with("crescent_scout.png"),"regular enemies resolve independent PNGs")
 	check(art.enemy_texture(94).resource_path.ends_with("stage04/body.png"),"current boss artwork remains unchanged")
@@ -78,7 +99,7 @@ func run() -> void:
 	fx.reset()
 	g.render_hp = 25
 	g.death_remaining_seconds = 0
-	g.enemies.append({"kind":1,"pos":Vector2(200,100),"velocity":Vector2.ZERO,"hp":2})
+	g.enemies.append({"kind":1,"pos":Vector2(200,100),"velocity":Vector2.ZERO,"hp":1})
 	for i in range(4):
 		g.frame += 1
 		fx.observe(g)

@@ -38,7 +38,7 @@ static func validate_document(document: Variant) -> PackedStringArray:
 		Check.nested_fields(d.get("motion",{}),["type", "upper_center", "lower_center", "lower_below_ratio", "speed", "lower_follow"],prefix+"motion.",errors)
 		Check.nested_fields(d.get("fire_channels",{}),["name", "gate", "interval_seconds", "lower_interval_seconds", "projectile_kind", "part_id", "part_ids", "or_below_hp_ratio", "continuous_without_part", "count", "initial_degrees", "rotation_direction", "rotation_step_degrees", "spacing_degrees", "speed", "window_seconds", "max_y", "volley"],prefix+"fire_channels.",errors)
 		Check.nested_fields(d.get("attack",{}),["count", "initial_degrees", "interval_seconds", "max_spread_degrees", "max_vertical_speed", "min_y", "opposed", "ports", "projectile_kind", "requires_stationary_x", "rotation_directions", "speed", "speed_y", "spread_degrees", "spread_directions", "step_degrees", "type"],prefix+"attack.",errors)
-		Check.nested_fields(d.get("damage_smoke",{}),["below_hp", "below_ratio", "ports", "size"],prefix+"damage_smoke.",errors)
+		Check.nested_fields(d.get("damage_smoke",{}),["below_ratio", "ports", "size"],prefix+"damage_smoke.",errors)
 		Check.nested_fields(d.get("drop",{}),["cargo_release", "item", "offset"],prefix+"drop.",errors)
 		Check.nested_fields(d.get("boss_rush_drop",{}),["cargo_release", "item", "offset"],prefix+"boss_rush_drop.",errors)
 		Check.nested_fields(d.get("on_defeat",{}),["action", "definition_id", "pattern"],prefix+"on_defeat.",errors)
@@ -170,9 +170,8 @@ static func validate_document(document: Variant) -> PackedStringArray:
 			if not smoke is Dictionary:
 				errors.append(prefix+"damage_smoke must be an object")
 				continue
-			if smoke.has("below_hp")==smoke.has("below_ratio"): errors.append(prefix+"smoke needs exactly one threshold")
-			if smoke.has("below_hp") and (not Check.number(smoke.below_hp) or float(smoke.below_hp)<0): errors.append(prefix+"invalid smoke HP")
-			if smoke.has("below_ratio") and (not Check.number(smoke.below_ratio) or float(smoke.below_ratio)<0 or float(smoke.below_ratio)>1): errors.append(prefix+"invalid smoke ratio")
+			if not Check.number(smoke.get("below_ratio")): errors.append(prefix+"invalid smoke ratio")
+			elif float(smoke.below_ratio)<0 or float(smoke.below_ratio)>1: errors.append(prefix+"invalid smoke ratio")
 			if not Check.number(smoke.get("size")) or float(smoke.get("size",0))<=0: errors.append(prefix+"invalid smoke size")
 			if not smoke.get("ports") is Array or not smoke.ports.all(func(p): return Check.vector(p,2)): errors.append(prefix+"invalid smoke ports")
 		for field in ["drop","boss_rush_drop"]:

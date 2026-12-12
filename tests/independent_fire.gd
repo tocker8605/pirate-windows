@@ -71,7 +71,7 @@ func run() -> void:
 	check(Boss.advance(body,parts,0.089).is_empty() and Rng.state==0x50000,"stage2 enrage waits90ms without consuming RNG")
 	var shots: Array = Boss.advance(body,parts,0.001)
 	check(shots.size()==2 and shots.all(func(s): return s.kind==5),"stage2 emits simultaneous pink orb pair at90ms with both arms still alive")
-	check(shots[0].pos==Vector2(215,160) and shots[1].pos==Vector2(185,160),"stage2 retains both original muzzle positions")
+	check(shots[0].pos==Vector2(170,160) and shots[1].pos==Vector2(230,160),"stage2 uses both updated muzzle positions")
 	var total := 0
 	body = Catalog.create(92,Vector2(200,100))
 	for tick in range(540): total += Boss.advance(body,[],1.0/60).size()
@@ -79,7 +79,7 @@ func run() -> void:
 	check(Boss.advance(Catalog.create(92,Vector2(200,100)),[],0.27).size()==6,"large stage2 time step retains all three due volleys")
 	body = Catalog.create(93,Vector2(200,100))
 	shots = Boss.advance(body,[],9,player)
-	check(shots.filter(func(s): return s.kind==6).size()==168 and shots.filter(func(s): return s.kind==2).size()==36,"stage3 simultaneous210ms shoulder pairs and480ms missiles use independent rates")
+	check(shots.filter(func(s): return s.kind==6).size()==120 and shots.filter(func(s): return s.kind==2).size()==36,"stage3 simultaneous300ms shoulder pairs and480ms missiles use independent rates")
 	var window_channel: Dictionary = Catalog.definition(121).fire_channels[0]
 	check(Scheduler.advance({},[window_channel],1.8,func(_c): return true).is_empty(),"left arm rests before its local firing window opens")
 	var invalid: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Catalog.PATH))

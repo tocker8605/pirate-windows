@@ -76,6 +76,18 @@ static func emit(e: Dictionary,player: Vector2,channel: Dictionary,boss: Diction
 		"motion_or_aim":
 			var velocity: Vector2=Vector2(-e.velocity.x,float(v.speed_y)) if e.velocity.y>0 else direction*float(v.speed)
 			for port in ports:add(result,Geometry.world_point(e,vector(port),pose_angle),velocity,kind)
+		"random_direction":
+			for port in ports:
+				add(result,Geometry.world_point(e,vector(port),pose_angle),Vector2.from_angle(TAU*Rng.next_value())*float(v.speed),kind)
+		"random_aimed":
+			for port in ports:
+				var origin: Vector2=Geometry.world_point(e,vector(port),pose_angle)
+				var heading: Vector2=(player+Pilot.COCKPIT-origin).normalized()
+				if heading==Vector2.ZERO:heading=Vector2.DOWN
+				var angle: float=0
+				if Rng.next_value()>=float(v.direct_aim_chance):
+					angle=deg_to_rad(lerpf(float(v.angle_range_degrees[0]),float(v.angle_range_degrees[1]),Rng.next_value()))
+				add(result,origin,heading.rotated(angle)*float(v.speed),kind)
 		"random":
 			for port in ports:
 				var origin: Vector2=Geometry.world_point(e,vector(port),pose_angle)

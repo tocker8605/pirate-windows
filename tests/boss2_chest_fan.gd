@@ -42,6 +42,25 @@ func _initialize() -> void:
 	for i in range(mini(fine_shots.size(),coarse.size())):check(fine_shots[i]==coarse[i],"fine and coarse simulation produce identical trajectories")
 	var second: Dictionary=Catalog.create(92,Vector2(200,80))
 	check(Boss.advance(second,[centre],0.599,player).is_empty(),"each boss owns an independent timer")
+	var enraged: Dictionary=Catalog.create(92,Vector2(200,80))
+	check(Boss.advance(enraged,[],0.089,player).is_empty(),"omnidirectional pair waits full90ms")
+	var pair: Array=Boss.advance(enraged,[],0.001,player)
+	check(pair.size()==2 and pair[0].pos==Vector2(170,140) and pair[1].pos==Vector2(230,140),"enrage uses minus30 and plus30 chest muzzles")
+	var quadrants: Array=[false,false,false,false]
+	Rng.state=0x50000
+	for sample in range(200):
+		var saved: int=Rng.state
+		var expected: Array=[Vector2.from_angle(TAU*Rng.next_value())*80,Vector2.from_angle(TAU*Rng.next_value())*80]
+		var after: int=Rng.state
+		Rng.state=saved
+		pair=Boss.emit(enraged,"enrage",Vector2(sample*2,450))
+		for i in range(2):
+			check(pair[i].kind==5 and is_equal_approx(pair[i].velocity.length(),80),"pink orb maintains fixed80px/s speed")
+			check(pair[i].velocity.distance_to(expected[i])<0.001,"each muzzle independently samples a uniform full-circle direction")
+			quadrants[(1 if pair[i].velocity.x<0 else 0)+(2 if pair[i].velocity.y<0 else 0)]=true
+		check(Rng.state==after,"full-circle pair consumes one random angle per bullet")
+	check(quadrants.all(func(seen):return seen),"random shots cover all four quadrants")
+	check(Boss.advance(Catalog.create(92,Vector2.ZERO),[],0.9,player).size()==20,"enrage retains ten paired volleys per900ms")
 	var doc: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(Catalog.PATH))
 	doc.entities["92"].fire_channels[1].part_id=999
 	check(not Catalog.validate_document(doc).is_empty(),"part_alive rejects unknown reference")

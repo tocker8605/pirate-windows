@@ -19,18 +19,18 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	var boss: Dictionary = Catalog.create(94,Vector2(120,70))
 	var core: Dictionary = Catalog.create(133,Vector2.ZERO)
-	check(core.hp==900 and core.max_hp==900,"central core starts with900HP")
-	core.hp = 300
+	check(core.hp==1000 and core.max_hp==1000,"central core starts with1000HP")
+	core.hp = 400
 	Boss.attach(core,boss)
-	check(core.pattern==0 and core.pos==boss.pos+Vector2(-26,50),"HP300 remains attached at original chest offset")
+	check(core.pattern==0 and core.pos==boss.pos+Vector2(-26,50),"HP400 remains attached at original chest offset")
 	var core_definition: Dictionary=Catalog.definition(133)
 	var hole_uv:=Vector2(436.5/889.0,428.0/1732.0)
 	var hole: Vector2=Geometry.image_point(core_definition,core.pos,hole_uv)
 	var chest: Vector2=Geometry.image_point(Catalog.for_actor(boss),boss.pos,Vector2(556.5/1112.0,734.0/1210.0))
 	check(hole.distance_to(chest)<0.001,"attached core opening is concentric with the actual painted chest circle")
-	core.hp = 299
+	core.hp = 399
 	Boss.attach(core,boss)
-	check(Core.active(core) and is_equal_approx(core.velocity.x,0/0.03) and core.velocity.y<(0/0.03) and core.velocity.length()<=5.0/0.03+0.0001,"HP299 launches vertically upward before moving to centre")
+	check(Core.active(core) and is_equal_approx(core.velocity.x,0/0.03) and core.velocity.y<(0/0.03) and core.velocity.length()<=5.0/0.03+0.0001,"HP399 launches vertically upward before moving to centre")
 	var definition: Dictionary = Catalog.definition(133)
 	check((Core.target()+definition.draw_offset+definition.draw_size/2)==Vector2(200,240),"target centres actual sprite including drawing offset")
 	var before: Vector2 = core.pos

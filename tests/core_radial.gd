@@ -33,24 +33,24 @@ func run() -> void:
 	var state: int = Rng.state
 	check(Fire.advance(e,0.249,player).is_empty(),"arrival starts a fresh250ms radial interval without queued fireballs")
 	var a: Array = Fire.advance(e,0.001,player)
-	check(a.size()==30,"one radial volley contains30shots")
-	check(a.all(func(s): return s.kind==5 and is_equal_approx(s.velocity.length(),(7/0.03))),"all radial shots are pink spheres with constant speed7")
+	check(a.size()==24,"one radial volley contains24shots")
+	check(a.all(func(s): return s.kind==1 and is_equal_approx(s.velocity.length(),(7/0.03))),"all radial shots are yellow normal bullets with constant speed7")
 	check(a.all(func(s): return s.pos==e.pos+Vector2(25,20)),"complete ring shares original core muzzle")
 	var regular := true
-	for i in range(30): regular = regular and is_equal_approx(angle_difference(a[i].velocity.angle(),a[(i+1)%30].velocity.angle()),deg_to_rad(12))
-	check(regular,"full360degree ring including closing gap uses uniform12degree spacing")
+	for i in range(24): regular = regular and is_equal_approx(angle_difference(a[i].velocity.angle(),a[(i+1)%24].velocity.angle()),deg_to_rad(15))
+	check(regular,"full360degree ring including closing gap uses uniform15degree spacing")
 	check(a[0].velocity.distance_to((Vector2(0,7))/0.03)<0.001,"initial ring begins downward and covers all quadrants")
 	var b: Array = Fire.advance(e,0.25,Vector2.ZERO)
 	var rotated := true
-	for i in range(30): rotated = rotated and is_equal_approx(angle_difference(a[i].velocity.angle(),b[i].velocity.angle()),deg_to_rad(1))
+	for i in range(24): rotated = rotated and is_equal_approx(angle_difference(a[i].velocity.angle(),b[i].velocity.angle()),deg_to_rad(1))
 	check(rotated,"next entire ring rotates clockwise by1degree independently of player aim")
 	check(Rng.state==state,"settled radial pattern consumes no random values or old flame attack")
 	e = settled()
 	var count := 0
 	for i in range(600): count += Fire.advance(e,1.0/60,player).size()
-	check(count==1200,"ten seconds emits40complete rings at250ms without drift")
+	check(count==960,"ten seconds emits40complete rings at250ms without drift")
 	check(is_equal_approx(angle_difference(deg_to_rad(90),e.radial_angles["radial"]),deg_to_rad(40)),"rotation advances once per volley rather than once per tick or bullet")
-	check(Fire.advance(settled(),0.75,player).size()==90,"large time step retains three whole rotated rings")
+	check(Fire.advance(settled(),0.75,player).size()==72,"large time step retains three whole rotated rings")
 	e = settled()
 	var round_trip: Array = []
 	for i in range(361):
@@ -60,7 +60,7 @@ func run() -> void:
 	e.hp = 0
 	check(Fire.advance(e,1,player).is_empty(),"destroyed core cannot fire radial rings")
 	e = settled()
-	check(Fire.advance(e,0.25,e.pos-Vector2(0,20)).size()==30,"non-aimed ring is not suppressed by legacy player coincidence case")
+	check(Fire.advance(e,0.25,e.pos-Vector2(0,20)).size()==24,"non-aimed ring is not suppressed by legacy player coincidence case")
 	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Catalog.PATH))
 	doc.entities["133"].fire_channels[1].spacing_degrees = 13
 	check(not Catalog.validate_document(doc).is_empty(),"invalid ring coverage metadata rejected")
@@ -88,7 +88,7 @@ func run() -> void:
 	for i in range(14): g._tick(Vector2.ZERO,false,false,false,Clock.FIXED_STEP_SECONDS)
 	check(g.bullets.is_empty(),"native loop waits14ticks after arrival")
 	g._tick(Vector2.ZERO,false,false,false,Clock.FIXED_STEP_SECONDS)
-	check(g.bullets.size()==30 and g.bullets.all(func(s): return s.kind==5),"15thnative tick after arrival emits complete pink ring")
+	check(g.bullets.size()==24 and g.bullets.all(func(s): return s.kind==1),"15thnative tick after arrival emits complete yellow ring")
 	print("RESULT: %d checks, %d failures"%[checks,failures])
 	g.audio.stop_all()
 	g.queue_free()

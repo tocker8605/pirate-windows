@@ -57,7 +57,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 3,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -147,7 +147,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 4,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -230,7 +230,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 7,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -304,7 +304,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 9,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -360,7 +360,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 9,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -449,7 +449,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 13,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -528,7 +528,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 5,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -629,7 +629,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 15,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -712,7 +712,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 12,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -809,7 +809,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 5,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -884,7 +884,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 5,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -1046,7 +1046,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 40,
+        "below_ratio": 0.4,
         "size": 16,
         "ports": [
           [
@@ -1148,7 +1148,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 50,
+        "below_ratio": 0.4,
         "size": 16,
         "ports": [
           [
@@ -1249,7 +1249,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 90,
+        "below_ratio": 0.4,
         "size": 16,
         "ports": [
           [
@@ -1352,7 +1352,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 100,
+        "below_ratio": 0.4,
         "size": 16,
         "ports": [
           [
@@ -1522,28 +1522,19 @@
           "gate": "part_missing",
           "part_id": 113,
           "volley": {
-            "type": "random",
+            "type": "random_direction",
             "ports": [
               [
-                15,
+                -30,
                 60
               ],
               [
-                -15,
+                30,
                 60
               ]
             ],
-            "x_random": {
-              "base": 100,
-              "step": -33.333333333333336,
-              "count": 7
-            },
             "projectile_kind": 5,
-            "y_random": {
-              "base": 100,
-              "step": -33.333333333333336,
-              "count": 7
-            }
+            "speed": 80
           }
         },
         {
@@ -1833,47 +1824,45 @@
       "fire_channels": [
         {
           "name": "left_replacement",
-          "interval_seconds": 0.12,
+          "interval_seconds": 0.1,
           "gate": "part_missing",
           "volley": {
-            "type": "random",
+            "type": "random_aimed",
             "ports": [
               [
                 -35,
                 55
               ]
             ],
-            "x_random": {
-              "base": 166.66666666666669,
-              "step": -33.333333333333336,
-              "count": 9
-            },
             "projectile_kind": 5,
-            "speed_y": 366.6666666666667,
-            "abs_x_factor": -1
+            "speed": 240,
+            "angle_range_degrees": [
+              -60,
+              60
+            ],
+            "direct_aim_chance": 0.05
           },
           "part_id": 131
         },
         {
           "name": "right_replacement",
-          "interval_seconds": 0.12,
+          "interval_seconds": 0.1,
           "gate": "part_missing",
           "volley": {
-            "type": "random",
+            "type": "random_aimed",
             "ports": [
               [
                 35,
                 55
               ]
             ],
-            "x_random": {
-              "base": 100,
-              "step": -33.333333333333336,
-              "count": 9
-            },
             "projectile_kind": 5,
-            "speed_y": 366.6666666666667,
-            "abs_x_factor": -1
+            "speed": 240,
+            "angle_range_degrees": [
+              -60,
+              60
+            ],
+            "direct_aim_chance": 0.05
           },
           "part_id": 132
         },
@@ -2061,7 +2050,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 80,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -2170,7 +2159,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 80,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -2280,7 +2269,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 80,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -2390,7 +2379,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 80,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -2480,7 +2469,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 120,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -2578,7 +2567,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 160,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -2676,7 +2665,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 160,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -2773,7 +2762,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 80,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -2878,7 +2867,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 80,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -3004,7 +2993,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 240,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -3116,7 +3105,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 240,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -3181,9 +3170,9 @@
           "name": "radial",
           "interval_seconds": 0.25,
           "gate": "core_settled",
-          "projectile_kind": 5,
-          "count": 30,
-          "spacing_degrees": 12,
+          "projectile_kind": 1,
+          "count": 24,
+          "spacing_degrees": 15,
           "rotation_step_degrees": 1,
           "initial_degrees": 90,
           "speed": 233.33333333333334,
@@ -3200,7 +3189,7 @@
       ],
       "name": "boss4_centre_core",
       "role": "part",
-      "hp": 900,
+      "hp": 1000,
       "score": 2000,
       "score_scales_with_difficulty": true,
       "damageable": true,
@@ -3233,7 +3222,7 @@
         ]
       },
       "damage_smoke": {
-        "below_hp": 200,
+        "below_ratio": 0.4,
         "size": 12,
         "ports": [
           [
@@ -3257,7 +3246,7 @@
         "follow_y": true
       },
       "core_motion": {
-        "detach_hp": 300,
+        "detach_hp": 400,
         "speed": 166.66666666666669,
         "launch_speed": 166.66666666666669,
         "launch_deceleration": 123.4567901234568,

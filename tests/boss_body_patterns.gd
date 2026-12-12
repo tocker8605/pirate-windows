@@ -3,6 +3,7 @@ const Boss = preload("res://scripts/boss.gd")
 const Catalog = preload("res://scripts/enemy_catalog.gd")
 const Clock = preload("res://scripts/timing.gd")
 const Rng = preload("res://scripts/random.gd")
+const Pilot=preload("res://scripts/pilot_geometry.gd")
 const Game = preload("res://scripts/game.gd")
 var checks := 0
 var failures := 0
@@ -76,6 +77,48 @@ func run() -> void:
 	var random_before: int = Rng.state
 	Boss.advance(b,all_parts,0.1)
 	check(Rng.state==random_before,"paired sweep does not disturb gameplay RNG")
+	var replacement: Dictionary=Catalog.create(94,Vector2(200,100))
+	for side in range(2):
+		var name: String="left_replacement" if side==0 else "right_replacement"
+		var channel: Dictionary=Catalog.fire_channel(94,name)
+		check(is_equal_approx(channel.interval_seconds,0.1),"replacement cannon cadence is100ms")
+		check(not Boss.enabled(all_parts,channel) and Boss.enabled([all_parts[1-side],all_parts[2]],channel),"each destroyed claw enables only its own replacement")
+		Rng.state=0x50000
+		var minimum: float=180;var maximum: float=-180
+		var direct_count: int=0
+		check(is_equal_approx(channel.volley.direct_aim_chance,0.05),"each shot has five-percent direct aim probability")
+		for sample in range(200):
+			var target: Vector2=[Vector2(50,450),Vector2(350,20),Vector2(20,120)][sample%3]
+			var random_state: int=Rng.state
+			var direct: bool=Rng.next_value()<0.05
+			var expected_angle: float=0 if direct else lerpf(-60,60,Rng.next_value())
+			var expected_state: int=Rng.state
+			Rng.state=random_state
+			var ray: Dictionary=Boss.emit(replacement,name,target)[0]
+			var aim: Vector2=(target+Pilot.COCKPIT-ray.pos).normalized()
+			var angle: float=rad_to_deg(aim.angle_to(ray.velocity))
+			if direct:direct_count+=1
+			check(ray.velocity.distance_to(aim.rotated(deg_to_rad(expected_angle))*240)<0.001 and Rng.state==expected_state,"direct branch aims exactly at cockpit; other shots use uniform angular spread")
+			minimum=minf(minimum,angle);maximum=maxf(maximum,angle)
+			check(ray.kind==5 and ray.pos==Vector2(165 if side==0 else 235,155),"replacement keeps pink orb and original muzzle")
+			check(is_equal_approx(ray.velocity.length(),240) and absf(angle)<=60.0001,"random replacement direction stays within60degrees of current cockpit at constant240px/s")
+		check(minimum< -55 and maximum>55 and direct_count>0 and direct_count<200,"replacement samples both sides of aimed fan and exercises the direct branch")
+	var cadence_body: Dictionary=Catalog.create(94,Vector2(200,40))
+	check(Boss.advance(cadence_body,[all_parts[2]],0.099).is_empty(),"replacement waits full100ms")
+	check(Boss.advance(cadence_body,[all_parts[2]],0.001).size()==2,"both replacements fire at100ms")
+	check(Boss.advance(cadence_body,[all_parts[2]],0.9).size()==18,"both replacements maintain ten volleys per second")
+	var document: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(Catalog.PATH))
+	check(Catalog.validate_document(document).is_empty(),"random angle volley validates")
+	for invalid in [[],[75,-75],[-75,"75"],null]:
+		var changed: Dictionary=document.duplicate(true)
+		changed.entities["94"].fire_channels[0].volley.angle_range_degrees=invalid
+		check(not Catalog.validate_document(changed).is_empty(),"invalid random angle range is rejected")
+	for invalid in [-0.1,1.1,"0.05",null]:
+		var changed: Dictionary=document.duplicate(true)
+		changed.entities["94"].fire_channels[0].volley.direct_aim_chance=invalid
+		check(not Catalog.validate_document(changed).is_empty(),"invalid direct aim probability is rejected")
+	var overlap: Vector2=replacement.pos+Vector2(-35,55)-Pilot.COCKPIT
+	check(Boss.emit(replacement,"left_replacement",overlap)[0].velocity.is_finite(),"coincident cockpit and muzzle have finite fallback")
 	check(Boss.advance(Catalog.create(94,Vector2(200,100)),[],0.12).size()==4,"independent final fireballs and replacement cannons remain active")
 	var g = Game.new()
 	g.automatic = false

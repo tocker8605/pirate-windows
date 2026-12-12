@@ -73,7 +73,6 @@ static func create(kind: int, pos: Vector2, pattern: int = 0, overrides: Diction
 static func smoke_settings(actor: Dictionary) -> Dictionary: return for_actor(actor).get("damage_smoke",{})
 static func smoke_threshold(actor: Dictionary) -> float:
 	var settings: Dictionary = smoke_settings(actor)
-	if settings.has("below_hp"): return float(settings.below_hp)
 	return float(settings.get("below_ratio",0))*float(actor.get("max_hp",for_actor(actor).get("hp",0)))
 static func smoking(actor: Dictionary) -> bool:
 	return actor.get("hp",0)>0 and actor.hp<smoke_threshold(actor)
