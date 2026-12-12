@@ -44,6 +44,14 @@ func run()->void:
 	check(fx.particles.filter(func(p):return p.get("enemy_projectile_effect","")=="missile_smoke").size()==8,"missile tail is denser than the old single120ms glow")
 	g.bullets.clear();g.frame+=1;fx.observe(g)
 	check(fx.particles.all(func(p):return p.age>0),"removed missiles stop emitting while existing smoke fades")
+	var tracked:Dictionary=fx.particles.filter(func(p):return p.get("enemy_projectile_effect","")=="missile_smoke")[-1]
+	g.delta_seconds=1.0/60
+	for scroll in [300,0]:
+		var previous:Vector2=tracked.p
+		var velocity:Vector2=tracked.v
+		g.scroll_speed=scroll;g.frame+=1;fx.observe(g)
+		check(tracked.p.is_equal_approx(previous+velocity*g.delta_seconds),"missile smoke ignores scroll and minimum downward flow")
+	check(tracked.smoke and not tracked.scroll_advection,"missile retains smoke rendering while opting out of scrolling")
 	check(Rng.state==gameplay_rng,"launch effects and missile smoke never consume gameplay RNG")
 	fx.reset();g.delta_seconds=0.03
 	g.boss=Catalog.create(94,Vector2(200,30));g.boss.hp=300

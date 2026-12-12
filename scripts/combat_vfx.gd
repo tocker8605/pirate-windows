@@ -103,7 +103,7 @@ func observe(g: Node) -> void:
 	for part in particles:
 		part.previous_pos = part.p
 		part.age += g.delta_seconds
-		var flow := Vector2(0,maxf(SMOKE_MIN_SPEED_Y,g.scroll_speed*SMOKE_SCROLL_FACTOR)) if part.smoke else Vector2.ZERO
+		var flow := Vector2(0,maxf(SMOKE_MIN_SPEED_Y,g.scroll_speed*SMOKE_SCROLL_FACTOR)) if part.smoke and part.get("scroll_advection",true) else Vector2.ZERO
 		part.p += (part.v+flow)*g.delta_seconds
 		part.v *= pow(0.96 if not part.smoke else 0.99,g.delta_seconds*33.333333333333336)
 	particles = particles.filter(func(p): return p.age<p.life)
@@ -170,7 +170,9 @@ func observe(g: Node) -> void:
 func _enemy_particle(pos: Vector2,velocity: Vector2,life: float,size: float,color: Color,effect: String,smoke: bool = false) -> void:
 	var before: int=particles.size()
 	emit(pos,velocity,life,size,color,smoke)
-	if particles.size()>before:particles[-1].enemy_projectile_effect=effect
+	if particles.size()>before:
+		particles[-1].enemy_projectile_effect=effect
+		particles[-1].scroll_advection=false
 func enemy_muzzle(pos: Vector2,kind: int) -> void:
 	for i in range(3):
 		var velocity: Vector2=Vector2.from_angle(rng.randf()*TAU)*rng.randf_range(0.4,1.1)
