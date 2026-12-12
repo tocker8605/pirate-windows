@@ -87,10 +87,10 @@ func emit(p: Vector2, v: Vector2, life: float, size: float, color: Color, smoke:
 	if particles.size()>=LIMIT: return
 	particles.append({"p":p,"v":v*33.333333333333336,"age":0.0,"life":life*0.03,"size":size,"color":color,"smoke":smoke})
 
-func burst(p: Vector2, count: int, color: Color, force: float = 4.0) -> void:
+func burst(p: Vector2, count: int, color: Color, force: float = 4.0, size_scale: float = 1.0) -> void:
 	for i in range(count):
 		var direction := Vector2.from_angle(rng.randf()*TAU)
-		emit(p+direction*rng.randf_range(0,3),direction*rng.randf_range(force*0.25,force),rng.randf_range(8,22),rng.randf_range(1.0,2.8),color)
+		emit(p+direction*rng.randf_range(0,3),direction*rng.randf_range(force*0.25,force),rng.randf_range(8,22),rng.randf_range(1.0,2.8)*size_scale,color)
 
 func observe(g: Node) -> void:
 	if g.state in ["menu","loading"]:
@@ -117,9 +117,9 @@ func observe(g: Node) -> void:
 		blasts.append({"source":blast,"duration":1.05 if blast.remaining_seconds>0.6 else 0.6})
 		var center: Vector2 = blast.get("render_pos",blast.pos)+Vector2(25,25)
 		var large: bool = blast.remaining_seconds>0.6
-		burst(center,70 if large else 40,HOT,6 if large else 4)
-		for i in range(10 if large else 6):
-			emit(center+Vector2(rng.randf_range(-10,10),rng.randf_range(-8,8)),Vector2(rng.randf_range(-0.6,0.6),0),32,18 if large else 13,SMOKE_COLOR,true)
+		burst(center,28 if large else 16,HOT,6 if large else 4,1.6)
+		for i in range(4 if large else 3):
+			emit(center+Vector2(rng.randf_range(-10,10),rng.randf_range(-8,8)),Vector2(rng.randf_range(-0.6,0.6),0),32,25 if large else 18,SMOKE_COLOR,true)
 	for id in impacts.keys():
 		if not g.shots.contains(id): impacts.erase(id)
 	for id in launches.keys():
@@ -304,13 +304,12 @@ func draw_explosion(c: Node2D, blast: Dictionary, position: Variant = null) -> v
 	flare(c,p,radius*0.95,Color("ffca66"),fade)
 	# Uneven incandescent lobes keep the blast organic rather than a wireframe circle.
 	var heat: float = pow(fade,0.8)
-	for i in range(7):
-		var angle: float = i*TAU/7+sin(p.x+i)*0.6
+	for i in range(4):
+		var angle: float = i*TAU/4+sin(p.x+i)*0.6
 		var lobe := p+Vector2.from_angle(angle)*(radius*0.34+sin(i*2+age*0.2)*3)
-		flare(c,lobe,radius*0.64,HOT,heat)
-		flare(c,lobe,radius*0.34,Color("ffe3a1"),heat)
+		flare(c,lobe,radius*0.8,HOT,heat)
 	flare(c,p,radius*0.46,Color("fff4c7"),heat)
-	c.draw_arc(p,radius,0,TAU,64,Color(HOT,fade*0.8),2.2,true)
+	c.draw_arc(p,radius,0,TAU,32,Color(HOT,fade*0.8),2.6,true)
 	if age<8: c.draw_circle(p,maxf(1,11-age*0.8),Color(1,0.98,0.87,heat*0.9),true,-1,true)
 
 func draw_charge(c: Node2D, p: Vector2, frame: float) -> void:

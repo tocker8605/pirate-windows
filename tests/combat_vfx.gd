@@ -28,7 +28,7 @@ func run() -> void:
 	var random_state: int = Rng.state
 	game.frame = 1
 	fx.observe(game)
-	check(fx.particles.size()>=70,"explosions, weapon impacts and shield_remaining_seconds hits emit independent moving particles")
+	check(fx.particles.size()>=54,"explosions, weapon impacts and shield_remaining_seconds hits emit independent moving particles")
 	check(var_to_str([game.player,game.enemies.snapshot(),game.shots,game.bullets.snapshot(),game.explosions,game.hp,game.energy,game.score,game.background_y])==before,"presentation does not mutate gameplay state or collision anchors")
 	check(Rng.state==random_state,"visual randomness never consumes the VB gameplay random stream")
 	var snapshot: String = var_to_str(fx.particles)
@@ -56,6 +56,15 @@ func run() -> void:
 	game.frame = 5
 	fx.observe(game)
 	check(fx.particles.is_empty(),"expired particles are reclaimed without retaining a dead emitter")
+	for large in [false,true]:
+		fx.reset();game.explosions.clear()
+		game._explosion(Vector2(110,140),1.05 if large else 0.6)
+		game.frame+=1;game.delta_seconds=0;fx.observe(game)
+		var sparks:Array=fx.particles.filter(func(p):return not p.smoke)
+		var smoke:Array=fx.particles.filter(func(p):return p.smoke)
+		check(sparks.size()==(28 if large else 16) and smoke.size()==(4 if large else 3),"explosion reduces particle count by about60percent")
+		check(sparks.all(func(p):return p.size>=1.6 and p.size<=4.48) and smoke.all(func(p):return p.size==(25 if large else 18)),"larger sparks and smoke preserve destruction footprint")
+	game.explosions.clear()
 	fx.burst(Vector2.ZERO,10,VFX.HOT)
 	game.flow.state = "loading"
 	fx.observe(game)
