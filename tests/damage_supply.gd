@@ -14,7 +14,7 @@ func seed_for(success: bool) -> int:
 	for seed_value in range(1000):
 		probe.seed = seed_value
 		var roll: float = probe.randf()
-		if (success and roll<0.2) or (not success and roll>=0.3): return seed_value
+		if (success and roll<0.15) or (not success and roll>=0.35): return seed_value
 	return -1
 func _initialize() -> void: call_deferred("run")
 func run() -> void:
@@ -25,26 +25,28 @@ func run() -> void:
 	await process_frame
 	g.set_process(false)
 	for rush in [false,true]:
-		g.run_settings = g.run_settings.with_boss_rush(rush)
-		for used in range(2):
-			for band in range(3):
-				g._load_stage(1)
-				g.supply_director.damage_supply_count = used
-				var probe := RandomNumberGenerator.new()
-				var lower: float = [0.0,0.2,0.3][band]
-				var upper: float = [0.2,0.3,1.0][band]
-				var chosen: int = -1
-				for seed_value in range(1000):
-					probe.seed = seed_value
-					var roll: float = probe.randf()
-					if roll>=lower and roll<upper:
-						chosen = seed_value
-						break
-				g.supply_director.rng.seed = chosen
-				g._hurt_player(1)
-				var expected: int = 1 if band<2-used else 0
-				check(chosen>=0 and g.enemies.size()==expected and g.supply_director.damage_supply_count==used+expected,"rush%s remaining%d roll band%d uses30/20percent and only successes consume allowance"%[rush,2-used,band])
-	g.run_settings = g.run_settings.with_boss_rush(false)
+		for difficulty in range(1,6):
+			g.run_settings = g.run_settings.with_boss_rush(rush).with_difficulty(difficulty)
+			for used in [0,1,2,3,10,100]:
+				for band in range(4):
+					g._load_stage(1)
+					g.supply_director.damage_supply_count=used
+					var lower: float=[0.0,0.15,0.25,0.35][band]
+					var upper: float=[0.15,0.25,0.35,1.0][band]
+					var probe:=RandomNumberGenerator.new()
+					var chosen: int=-1
+					for seed_value in range(1000):
+						probe.seed=seed_value
+						var roll: float=probe.randf()
+						if roll>=lower and roll<upper:chosen=seed_value;break
+					g.supply_director.rng.seed=chosen
+					var before_state: int=g.supply_director.rng.state
+					g._hurt_player(1)
+					var allowed: bool=difficulty==1 or used<(3 if difficulty==2 else 2)
+					var expected: int=1 if allowed and band<(3-mini(used,2)) else 0
+					check(chosen>=0 and g.enemies.size()==expected and g.supply_director.damage_supply_count==used+expected,"difficulty%d rush%s used%d band%d enforces35/25/15percent and stage limit"%[difficulty,rush,used,band])
+					if not allowed:check(g.supply_director.rng.state==before_state,"exhausted allowance consumes no random roll")
+	g.run_settings = g.run_settings.with_boss_rush(false).with_difficulty(3)
 	var win: int = seed_for(true)
 	var miss: int = seed_for(false)
 	check(win>=0 and miss>=0,"deterministic success and failure seeds exist")

@@ -72,7 +72,7 @@ func run() -> void:
 	reset()
 	g.energy = 0
 	ticks(180)
-	check(g.energy==25,"energy recovery retains25 points over3seconds without fractional duplicate recoveries")
+	check(g.energy==20,"energy recovery restores20 points over3seconds without fractional duplicate recoveries")
 	reset()
 	g.events = [{"at":0.9,"action":"banner","name":"mission"}]
 	ticks(54)

@@ -7,7 +7,7 @@ const BOSS_MARGIN_SECONDS: float = 10.0
 const POWER_COUNT: int = 3
 const POWER_COUNTS_BY_START_LEVEL: Array[int] = [6,5,4,3,3,3,3]
 const HEALTH_COUNT: int = 3
-const DAMAGE_HEALTH_CHANCES: Array[float] = [0.3,0.2]
+const DAMAGE_HEALTH_CHANCES: Array[float] = [0.35,0.25,0.15]
 const SPAWN_X := Vector2(75,275)
 var rng := RandomNumberGenerator.new()
 var schedule: Array = []
@@ -29,7 +29,7 @@ func plan(stage: int, starting_power: int, events: Array, boss_rush: bool = fals
 			break
 	var power_count: int = POWER_COUNTS_BY_START_LEVEL[clampi(starting_power,1,7)-1] if stage>=2 else POWER_COUNT
 	if stage>=2:
-		var early_count: int = 2 if starting_power==1 else 1
+		var early_count: int = clampi(4-starting_power,1,3)
 		for i in range(early_count): schedule.append(_delivery(EARLY_POWER_SECONDS,201))
 		power_count -= early_count
 	if window_end<=START_SECONDS: return
@@ -61,8 +61,12 @@ func on_boss_warning(g: Node) -> void:
 func on_player_hit(g: Node) -> void:
 	# Extra delivery: only successful rolls consume the per-stage allowance.
 	# Unlike scheduled deliveries this also applies during BossRush fights.
-	if g.state!="playing" or g.hp<=0 or damage_supply_count>=DAMAGE_HEALTH_CHANCES.size(): return
-	if rng.randf()>=DAMAGE_HEALTH_CHANCES[damage_supply_count]: return
+	if g.state!="playing" or g.hp<=0: return
+	var difficulty: int=g.run_settings.difficulty
+	var limit: int=3 if difficulty==2 else 2
+	if difficulty>1 and damage_supply_count>=limit: return
+	var chance: float=DAMAGE_HEALTH_CHANCES[mini(damage_supply_count,DAMAGE_HEALTH_CHANCES.size()-1)]
+	if rng.randf()>=chance: return
 	damage_supply_count += 1
 	_spawn(g,_delivery(g.stage_elapsed_seconds,202))
 func _spawn(g: Node, delivery: Dictionary) -> void:

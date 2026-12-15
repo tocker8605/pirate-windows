@@ -2,7 +2,7 @@ class_name PirateClock
 extends RefCounted
 const FIXED_STEP_SECONDS: float = 1.0/60.0
 const ANIMATION_INTERVAL_SECONDS: float = 0.27
-const ENERGY_INTERVAL_SECONDS: float = 0.12
+const ENERGY_INTERVAL_SECONDS: float = 0.15
 var animation_elapsed_seconds: float = 0.0
 var recovery: float = 0.0
 var animation: int = 0

@@ -33,7 +33,13 @@ func run() -> void:
 	for i in range(180): g._tick(Vector2.ZERO,true,false,false)
 	check(g.energy==0 and g.stats.shots>0,"holding Z for3seconds fires at zero energy without cost or recovery")
 	for i in range(180): g._tick(Vector2.ZERO,false,false,false)
-	check(g.energy==25,"releasing Z restores25energy per3seconds at existing rate")
+	check(g.energy==20,"releasing Z restores20energy per3seconds")
+	g.energy = 0
+	g.clock.recovery = 0
+	for i in range(899): g._tick(Vector2.ZERO,false,false,false)
+	check(g.energy==99,"natural recovery is not full before15seconds")
+	g._tick(Vector2.ZERO,false,false,false)
+	check(g.energy==100,"zero to full energy takes exactly15seconds at60Hz")
 	g.energy = 50
 	for i in range(180): g._tick(Vector2.ZERO,true,false,false)
 	check(g.energy==50,"holding Z at partial energy neither drains nor restores energy")
@@ -49,11 +55,11 @@ func run() -> void:
 	g.clock.recovery = 0
 	g._tick(Vector2.ZERO,false,true,false)
 	check(g.energy==42,"X without Z still costs8")
-	for i in range(7): g._tick(Vector2.ZERO,false,false,false)
+	for i in range(8): g._tick(Vector2.ZERO,false,false,false)
 	check(g.energy==43,"energy recovers while laser active when Z is released")
 	g._tick(Vector2.ZERO,false,false,true)
 	check(g.energy==3,"C without Z still costs40")
-	for i in range(7): g._tick(Vector2.ZERO,false,false,false)
+	for i in range(8): g._tick(Vector2.ZERO,false,false,false)
 	check(g.energy==4,"energy recovers while shield active when Z is released")
 	g.energy = 100
 	for i in range(60): g._tick(Vector2.ZERO,false,false,false)

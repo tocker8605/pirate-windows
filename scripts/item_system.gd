@@ -2,7 +2,7 @@ extends RefCounted
 const Combat = preload("res://scripts/combat.gd")
 enum Kind { POWER = 1, HEALTH = 2 }
 const DEFINITIONS: Dictionary = {
-	Kind.POWER: {"power":1,"energy":50.0,"score":200},
+	Kind.POWER: {"power":1,"energy":100.0,"score":200},
 	Kind.HEALTH: {"health":30.0,"score":200},
 }
 const FALL_SPEED: float = 50.0
