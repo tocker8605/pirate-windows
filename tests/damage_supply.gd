@@ -42,7 +42,7 @@ func run() -> void:
 					g.supply_director.rng.seed=chosen
 					var before_state: int=g.supply_director.rng.state
 					g._hurt_player(1)
-					var allowed: bool=difficulty==1 or used<(3 if difficulty==2 else 2)
+					var allowed: bool=used<(3 if difficulty<=2 else 2)
 					var expected: int=1 if allowed and band<(3-mini(used,2)) else 0
 					check(chosen>=0 and g.enemies.size()==expected and g.supply_director.damage_supply_count==used+expected,"difficulty%d rush%s used%d band%d enforces35/25/15percent and stage limit"%[difficulty,rush,used,band])
 					if not allowed:check(g.supply_director.rng.state==before_state,"exhausted allowance consumes no random roll")

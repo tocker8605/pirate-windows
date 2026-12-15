@@ -63,8 +63,8 @@ func on_player_hit(g: Node) -> void:
 	# Unlike scheduled deliveries this also applies during BossRush fights.
 	if g.state!="playing" or g.hp<=0: return
 	var difficulty: int=g.run_settings.difficulty
-	var limit: int=3 if difficulty==2 else 2
-	if difficulty>1 and damage_supply_count>=limit: return
+	var limit: int=3 if difficulty<=2 else 2
+	if damage_supply_count>=limit: return
 	var chance: float=DAMAGE_HEALTH_CHANCES[mini(damage_supply_count,DAMAGE_HEALTH_CHANCES.size()-1)]
 	if rng.randf()>=chance: return
 	damage_supply_count += 1

@@ -3,7 +3,7 @@
 아이템과 보급기
 - scripts/item_system.gd의 Kind와 DEFINITIONS가 아이템 종류, 회복 효과, 고정 획득 점수를 관리합니다. 새 종류는 두 곳에 등록하며, 미등록 종류에는 획득 효과를 적용하지 않습니다.
 - 아이템은 획득 시 EntityStore에서 ID로 제거합니다. 화면 밖 좌표를 제거 표시로 사용하지 않습니다.
-- scripts/supply_director.gd의 DAMAGE_HEALTH_CHANCES는 추가 HP 보급 성공 횟수에 따른35%→25%→15% 확률표입니다. 실패한 추첨은 횟수를 소비하지 않으며 난이도1은3회째부터15%로무제한, 난이도2는총3회, 난이도3~5는총2회입니다. 횟수는 스테이지 진입 시 초기화합니다.
+- scripts/supply_director.gd의 DAMAGE_HEALTH_CHANCES는 추가 HP 보급 성공 횟수에 따른35%→25%→15% 확률표입니다. 실패한 추첨은 횟수를 소비하지 않으며 난이도1~2는총3회, 난이도3~5는총2회입니다. 횟수는 스테이지 진입 시 초기화합니다.
 - HP 보급기는 일반 모드에서 기본3회와 WARNING 시작 시 확정1회입니다. WARNING 보너스는 StageEvents가 SupplyDirector에 통지하며 타임라인에 보급기 행을 추가하지 않습니다. 피격 시 추가 보급의 난이도별 확률·횟수는 일반/보스러시 공통입니다. 보스러시는 기본/WARNING 확정 보급이 없습니다.
 - 주인공 Y 이동 범위는 pilot_geometry.gd의 VERTICAL_LIMITS, 적탄 제거 범위는 combat_actions.gd의 ENEMY_BULLET_X_LIMITS/Y_LIMITS에서 조정합니다. 각 범위는 양 끝을 포함합니다.
 
