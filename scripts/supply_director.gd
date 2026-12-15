@@ -29,7 +29,7 @@ func plan(stage: int, starting_power: int, events: Array, boss_rush: bool = fals
 			break
 	var power_count: int = POWER_COUNTS_BY_START_LEVEL[clampi(starting_power,1,7)-1] if stage>=2 else POWER_COUNT
 	if stage>=2:
-		var early_count: int = clampi(4-starting_power,1,3)
+		var early_count: int = clampi(4-starting_power,0,3)
 		for i in range(early_count): schedule.append(_delivery(EARLY_POWER_SECONDS,201))
 		power_count -= early_count
 	if window_end<=START_SECONDS: return
