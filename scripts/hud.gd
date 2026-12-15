@@ -39,3 +39,10 @@ static func render(canvas: Node2D, art: RefCounted, hull: int, energy: float, we
 
 static func draw_boss_timer(canvas: Node2D,seconds: int) -> void:
 	if seconds>=0:SpriteFont.centered(canvas,7,str(seconds),true)
+
+static func draw_boss_reward(canvas: Node2D,reward: Dictionary,elapsed: float) -> void:
+	if reward.is_empty():return
+	SpriteFont.text(canvas,reward.title_pos,reward.title)
+	for row in reward.rows:
+		if elapsed+0.0000001<float(row.show_seconds):continue
+		for run in row.runs:SpriteFont.text(canvas,run.pos,run.text,run.green)

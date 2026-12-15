@@ -15,6 +15,7 @@ static func load_stage(g: Node, number: int, preserve_run: bool = false) -> void
 	g.death_remaining_seconds = 0
 	g.boss_death_remaining_seconds = 0
 	g.boss_defeated = false
+	g.boss_reward.clear()
 	g.hit_flash_remaining_seconds = 0
 	g.hit_flash_render_seconds = 0
 	g.player = Vector2(Pilot.centred_x(),300)

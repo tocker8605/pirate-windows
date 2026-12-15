@@ -2,7 +2,9 @@ extends RefCounted
 const Campaign = preload("res://scripts/campaign_rules.gd")
 const Catalog = preload("res://scripts/enemy_catalog.gd")
 const Rules = preload("res://scripts/enemy_rules.gd")
+const BossReward=preload("res://scripts/boss_reward.gd")
 const VisualRandom = preload("res://scripts/visual_random.gd")
+const BOSS_DEATH_SECONDS: float=7.2
 ## Boss/player destruction lasts7.2seconds; stage transitions preserve run state.
 static func update(g: Node) -> void:
 	if not g.boss.is_empty() and g.boss.hp<=0 and not g.boss_defeated: g._finish_stage()
@@ -39,11 +41,15 @@ static func update(g: Node) -> void:
 static func begin_boss_death(g: Node) -> void:
 	if g.boss_defeated: return
 	g.boss_defeated = true
+	var definition: Dictionary=Catalog.for_actor(g.boss)
+	var boss_bonus: int=Rules.score(int(definition.id),g.run_settings.difficulty)
+	var seconds: int=g.boss_timeout.seconds_left()
+	g.boss_reward=BossReward.create(str(definition.display_name),boss_bonus,seconds)
 	g.boss_timeout.defeat()
 	g.enemy_beams.clear()
-	g.score += Rules.score(int(Catalog.for_actor(g.boss).id),g.run_settings.difficulty)
+	g.score += int(g.boss_reward.total)
 	g._remember_score()
-	g.boss_death_remaining_seconds = 7.2
+	g.boss_death_remaining_seconds = BOSS_DEATH_SECONDS
 	g.scroll_target = float(Catalog.for_actor(g.boss).get("boss_scroll",{}).get("defeat_speed",g.scroll_target))
 	g.flow.boss_died(g)
 

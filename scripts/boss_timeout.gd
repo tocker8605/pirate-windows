@@ -36,8 +36,10 @@ func start(boss: Dictionary,stage: int) -> void:
 	beam_profile=Profile.prepare(spec)
 func visible() -> bool:
 	return not finished and not owner.is_empty() and owner.get("hp",0)>0
+func seconds_left() -> int:
+	return maxi(0,ceili(limit-elapsed-EPSILON))
 func remaining() -> int:
-	return maxi(0,ceili(limit-elapsed-EPSILON)) if visible() else -1
+	return seconds_left() if visible() else -1
 func advance(player: Vector2,seconds: float) -> Array:
 	if not visible():return []
 	elapsed+=seconds

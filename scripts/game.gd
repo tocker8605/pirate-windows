@@ -70,6 +70,7 @@ var boss_death_remaining_seconds: float = 0
 var hit_flash_remaining_seconds: float = 0
 var debug_enabled: bool = false
 var boss_defeated: bool = false
+var boss_reward: Dictionary = {}
 var clouds: Array = Scenery.initial_clouds()
 var checkpoint_stage: int = 0
 var music: AudioStreamPlayer

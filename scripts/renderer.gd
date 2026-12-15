@@ -10,6 +10,7 @@ const Depth = preload("res://scripts/enemy_depth.gd")
 const Catalog = preload("res://scripts/enemy_catalog.gd")
 const Weapons = preload("res://scripts/player_weapons.gd")
 const HUD = preload("res://scripts/hud.gd")
+const Lifecycle=preload("res://scripts/lifecycle.gd")
 const MissionBanner = preload("res://scripts/mission_banner.gd")
 const Particles = preload("res://scripts/combat_vfx.gd")
 const Scenery = preload("res://scripts/scenery.gd")
@@ -189,6 +190,8 @@ func _draw() -> void:
 			draw_texture(g.art.sprite("picwarn",Rect2i(0,0,250,60),Vector2i(0,60)),Vector2(75,200))
 		elif not g.banner.is_empty():
 			MissionBanner.draw(self,g.banner,g.banner_remaining_seconds)
+	if g.boss_death_remaining_seconds>0 and g.death_remaining_seconds==0:
+		HUD.draw_boss_reward(self,g.boss_reward,Lifecycle.BOSS_DEATH_SECONDS-g.boss_death_remaining_seconds)
 	if g.state=="paused":
 		draw_rect(Rect2(0,0,400,480),Color(0.01,0.02,0.05,0.7))
 		_center(202,"PAUSED",28,Color(0.7,0.92,1))
